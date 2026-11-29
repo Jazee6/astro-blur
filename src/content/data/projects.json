@@ -1,5 +1,11 @@
 [
   {
+    "id": 5,
+    "title": "Bangumi X",
+    "repo": "https://github.com/Jazee6/bangumi-x",
+    "description": "基于 Bangumi 的追番应用，支持网页端和微信小程序"
+  },
+  {
     "id": 4,
     "title": "Web Chat",
     "repo": "https://github.com/Jazee6/web-chat",
