@@ -97,6 +97,6 @@ comments: true         # 可选，默认 false（需配置 twikooUri）
 
 ## 谁在使用 Astro Blur？
 
-- [Hi! Jazee](https://vuiki.com)
+- [Vuiki](https://vuiki.com)
 
 欢迎提交 PR 添加你的站点。

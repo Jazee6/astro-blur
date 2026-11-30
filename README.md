@@ -97,6 +97,6 @@ Mermaid code blocks render at build time into separate light and dark SVGs (zero
 
 ## Showcase
 
-- [Hi! Jazee](https://vuiki.com)
+- [Vuiki](https://vuiki.com)
 
 PRs are welcome to add your site.

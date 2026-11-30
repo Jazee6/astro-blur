@@ -1,5 +1,5 @@
 export const siteConfig: SiteConfig = {
-    title: "Hi! Jazee",
+    title: "Vuiki",
     language: "zh",
     description: "Jazee's personal blog. Powered by Astro Blog Theme Blur.",
     keywords: "Jazee, blog, personal blog, Astro, Astro Blog Theme Blur",
