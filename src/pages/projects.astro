@@ -11,15 +11,64 @@ const data = projects
     .map(({data}) => data);
 ---
 <PageLayout title={getTitle(t.projects)} description={t.projects}>
-    <ul data-pagefind-body>
-        {data.map(({title, repo, description}) => (
+    <ul data-pagefind-body class="grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-4">
+        {data.map(({title, url, repo, description, image}) => {
+            const primaryUrl = url ?? repo!;
+            return (
                 <li>
-                    <a href={repo} target="_blank" rel="noopener noreferrer" class="flex items-baseline p-4 card mb-4">
-                        <h2 class="font-bold text-xl text-nowrap">{title}</h2>
-                        <p class="ml-4 max-sm:hidden">{description}</p>
-                        <Icon class="ml-auto w-7 h-7 self-end shrink-0" name="material-symbols:open-in-new"/>
-                    </a>
+                    <article class="card relative flex flex-col overflow-hidden h-full">
+                        <div class="aspect-video bg-back border-b border-back overflow-hidden">
+                            {image ? (
+                                <img
+                                    src={image}
+                                    alt={title}
+                                    loading="lazy"
+                                    decoding="async"
+                                    class="w-full h-full object-cover object-top dark:brightness-90"
+                                />
+                            ) : (
+                                <div class="w-full h-full flex items-center justify-center text-secondary">
+                                    <Icon class="w-10 h-10" name="material-symbols:code" aria-hidden="true"/>
+                                </div>
+                            )}
+                        </div>
+                        <div class="p-4 flex flex-col gap-2 grow">
+                            <div class="flex items-center justify-between gap-2">
+                                <h2 class="font-bold text-xl line-clamp-1">
+                                    <a
+                                        href={primaryUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="after:absolute after:inset-0"
+                                    >
+                                        {title}
+                                    </a>
+                                </h2>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    {url && repo && (
+                                        <a
+                                            href={repo}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            aria-label={`${title} — ${t.projectRepo}`}
+                                            title={t.projectRepo}
+                                            class="relative z-10 icon-button flex items-center justify-center text-secondary hover:text-primary"
+                                        >
+                                            <Icon class="w-5 h-5" name="mdi-github" aria-hidden="true"/>
+                                        </a>
+                                    )}
+                                    <Icon
+                                        class="w-5 h-5 text-secondary shrink-0"
+                                        name={url ? "material-symbols:open-in-new" : "mdi-github"}
+                                        aria-hidden="true"
+                                    />
+                                </div>
+                            </div>
+                            <p class="text-secondary text-sm line-clamp-2">{description}</p>
+                        </div>
+                    </article>
                 </li>
-        ))}
+            );
+        })}
     </ul>
 </PageLayout>

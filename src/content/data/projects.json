@@ -1,32 +1,50 @@
 [
   {
+    "id": 6,
+    "title": "Lab",
+    "url": "https://lab.vuiki.com/zh",
+    "repo": "https://github.com/Jazee6/lab",
+    "image": "/projects/lab.webp",
+    "description": "在你设备上运行的试验与小工具，包含图片处理、云剪贴板、文件直传与本机 AI"
+  },
+  {
     "id": 5,
     "title": "Bangumi X",
+    "url": "https://bgmx.jaze.top",
     "repo": "https://github.com/Jazee6/bangumi-x",
+    "image": "/projects/bangumi-x.webp",
     "description": "基于 Bangumi 的追番应用，支持网页端和微信小程序"
   },
   {
     "id": 4,
     "title": "Web Chat",
+    "url": "https://chat.vuiki.com",
     "repo": "https://github.com/Jazee6/web-chat",
+    "image": "/projects/web-chat.webp",
     "description": "可运行在 Cloudflare Workers 免费方案上的类 Telegram 聊天应用"
   },
   {
     "id": 3,
     "title": "Easy Auth",
+    "url": "https://account.vuiki.com",
     "repo": "https://github.com/Jazee6/easy-auth",
+    "image": "/projects/easy-auth.webp",
     "description": "基于 Better Auth 的自托管 OIDC 与单点登录服务"
   },
   {
     "id": 2,
     "title": "Cloudflare AI Web",
+    "url": "https://ai.vuiki.com",
     "repo": "https://github.com/Jazee6/cloudflare-ai-web",
+    "image": "/projects/cloudflare-ai-web.webp",
     "description": "支持一键部署的 Cloudflare AI 平台"
   },
   {
     "id": 1,
     "title": "Astro Blur",
+    "url": "https://vuiki.com",
     "repo": "https://github.com/Jazee6/astro-blur",
+    "image": "/projects/astro-blur.webp",
     "description": "基于 Astro 构建的静态博客主题"
   }
 ]

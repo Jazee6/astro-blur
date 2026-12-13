@@ -50,9 +50,14 @@ const links = defineCollection({
 
 const projectSchema = z.object({
     title: z.string(),
-    repo: z.string(),
     description: z.string(),
-})
+    url: z.string().optional(),
+    repo: z.string().optional(),
+    image: z.string().optional(),
+}).refine(
+    ({url, repo}) => Boolean(url || repo),
+    "Project must define at least one of url or repo",
+)
 
 const projects = defineCollection({
     loader: file("src/content/data/projects.json"),
