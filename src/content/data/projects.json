@@ -1,14 +1,18 @@
 [
   {
-    "id": 1,
-    "title": "Astro Blur",
-    "repo": "https://github.com/Jazee6/astro-blur",
-    "description": "A static blog theme built with Astro"
-  },
-  {
     "id": 2,
     "title": "Astro",
+    "url": "https://astro.build",
     "repo": "https://github.com/withastro/astro",
+    "image": "/projects/astro.svg",
     "description": "The web framework for content-driven websites"
+  },
+  {
+    "id": 1,
+    "title": "Astro Blur",
+    "url": "https://vuiki.com",
+    "repo": "https://github.com/Jazee6/astro-blur",
+    "image": "/projects/astro-blur.svg",
+    "description": "A static blog theme built with Astro"
   }
 ]
