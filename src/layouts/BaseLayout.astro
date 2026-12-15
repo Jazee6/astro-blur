@@ -5,6 +5,14 @@ import Footer from '../components/Footer.astro';
 import {siteConfig} from "../config";
 import Search from "../components/Search.astro";
 import ThemeScript from "../components/ThemeScript.astro";
+import LocaleRedirectScript from "../components/LocaleRedirectScript.astro";
+import {
+    buildLocaleLinks,
+    getDefaultLocale,
+    getLocaleConfig,
+    isMultiLanguage,
+    type AlternateLink,
+} from "../utils/i18n";
 
 interface Props {
     title?: string;
@@ -13,30 +21,49 @@ interface Props {
     ogType?: string;
     pubDate?: Date;
     lastModified?: string;
+    locale?: string;
+    alternates?: AlternateLink[];
+    /** 仅多语言站点的默认语言根路径首页（/）传入 true，用于首访按浏览器语言自动跳转 */
+    enableAutoRedirect?: boolean;
 }
 
+const locale = Astro.props.locale ?? getDefaultLocale();
+const localeConfig = getLocaleConfig(locale);
+
 const {
-    title = `${siteConfig.title} - ${siteConfig.description}`,
-    description = siteConfig.description,
+    title = `${localeConfig.title} - ${localeConfig.description}`,
+    description = localeConfig.description,
     image = siteConfig.avatar,
     ogType,
     pubDate,
     lastModified,
-} = Astro.props
+    alternates = buildLocaleLinks('/'),
+    enableAutoRedirect = false,
+} = Astro.props;
 ---
 
 <!DOCTYPE html>
-<html lang={siteConfig.language}>
+<html lang={localeConfig.lang}>
 <head>
-    <BaseHead title={title} description={description} image={image} ogType={ogType} pubDate={pubDate} lastModified={lastModified}>
+    <BaseHead
+        title={title}
+        description={description}
+        image={image}
+        ogType={ogType}
+        pubDate={pubDate}
+        lastModified={lastModified}
+        locale={locale}
+        alternates={alternates}
+    >
         <slot name="head"/>
     </BaseHead>
-    <ThemeScript/>
+    {enableAutoRedirect && isMultiLanguage() && <LocaleRedirectScript/>}
+    <ThemeScript locale={locale}/>
 </head>
 <body>
-<Search/>
-<Header/>
+<Search locale={locale}/>
+<Header locale={locale} alternates={alternates}/>
 <slot/>
-<Footer/>
+<Footer locale={locale}/>
 </body>
 </html>

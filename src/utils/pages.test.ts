@@ -25,4 +25,12 @@ describe("getReservedPathConflict", () => {
         expect(getReservedPathConflict("sitemap-0.xml")).not.toBeNull();
         expect(getReservedPathConflict("sitemap-guide")).toBeNull();
     });
+
+    test("多语言站点中非默认语言码作为保留路径且子路径同样校验", () => {
+        expect(getReservedPathConflict("zh", ["zh"])).not.toBeNull();
+        expect(getReservedPathConflict("zh/about", ["zh"])).toBeNull();
+        expect(getReservedPathConflict("zh/posts", ["zh"])).not.toBeNull();
+        expect(getReservedPathConflict("zh/2", ["zh"])).not.toBeNull();
+        expect(getReservedPathConflict("zh/zh", ["zh"])).not.toBeNull();
+    });
 });

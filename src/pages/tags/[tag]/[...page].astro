@@ -1,58 +1,38 @@
 ---
-import MainLayout from "../../../layouts/MainLayout.astro";
-import PostCard from "../../../components/PostCard.astro";
-import Pagination from "../../../components/Pagination.astro";
+import TagPostsView from "../../../components/views/TagPostsView.astro";
 import {siteConfig} from "../../../config";
-import {getPublishedPosts} from "../../../utils/posts";
-import {getAllTags, filterPostsByTag} from "../../../utils/tags";
-import {getTitle} from "../../../utils";
-import {t} from "../../../utils/i18n";
-import type {CollectionEntry} from 'astro:content';
-import type {Page} from "astro";
-import type {TagEntry} from "../../../utils/tags";
+import {getDefaultLocale, getEnabledLocales} from "../../../utils/i18n";
+import {getPublishedPosts, resolveLocalizedPosts, type LocalizedPost} from "../../../utils/posts";
+import {filterLocalizedPostsByTag, getLocalizedTags, type TagEntry} from "../../../utils/tags";
+import type {GetStaticPathsOptions, Page} from "astro";
 
-export async function getStaticPaths({paginate}) {
-    const posts = await getPublishedPosts();
-    const tags = getAllTags(posts);
+export async function getStaticPaths({paginate}: GetStaticPathsOptions) {
+    const locale = getDefaultLocale();
+    const allPosts = await getPublishedPosts();
+    const posts = resolveLocalizedPosts(allPosts, locale);
+    const tags = getLocalizedTags(posts);
+    const enabledLocales = getEnabledLocales();
+    const postsByLocale = new Map(enabledLocales.map(loc => [loc, resolveLocalizedPosts(allPosts, loc)]));
+
     return tags.flatMap(tag => {
-        const tagPosts = filterPostsByTag(posts, tag.id);
+        const tagPosts = filterLocalizedPostsByTag(posts, tag.id);
+        const availableLocales = enabledLocales.filter(
+            loc => filterLocalizedPostsByTag(postsByLocale.get(loc)!, tag.id).length > 0,
+        );
         return paginate(tagPosts, {
             pageSize: siteConfig.pageSize,
             params: {tag: tag.id},
-            props: {tag},
+            props: {tag, availableLocales},
         });
     });
 }
 
 interface Props {
-    page: Page<CollectionEntry<'posts'>>
+    page: Page<LocalizedPost>;
     tag: TagEntry;
+    availableLocales: string[];
 }
 
-const {page, tag} = Astro.props;
-const tagUrl = `/tags/${encodeURIComponent(tag.id)}`;
+const {page, tag, availableLocales} = Astro.props;
 ---
-
-
-<MainLayout title={getTitle(t.tagTitle(tag.label))} description={t.tagDescription(tag.label)}>
-    <div class="grow flex flex-col gap-2">
-        <div class='flex justify-between items-baseline p-1'>
-            <h1 class="text-2xl font-bold">#{tag.label}</h1>
-            <a href="/tags" class="text-secondary hover:text-primary transition-colors">
-                {t.allTags}
-            </a>
-        </div>
-
-        <ul class="flex flex-col gap-4">
-            {page.data.map(post => (
-                    <PostCard post={post}/>
-            ))}
-        </ul>
-
-        <Pagination
-                class="mt-2 w-fit ml-auto"
-                page={page}
-                getUrl={(p) => p === 1 ? tagUrl : `${tagUrl}/${p}`}
-        />
-    </div>
-</MainLayout>
+<TagPostsView locale={getDefaultLocale()} page={page} tag={tag} availableLocales={availableLocales}/>

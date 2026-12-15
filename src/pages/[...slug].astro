@@ -1,38 +1,35 @@
 ---
-import PageLayout from "../layouts/PageLayout.astro";
-import {getCollection, render} from 'astro:content';
+import StandalonePageView from "../components/views/StandalonePageView.astro";
+import {getCollection} from 'astro:content';
 import type {CollectionEntry} from 'astro:content';
-import {getTitle} from "../utils";
-import {getReservedPathConflict} from "../utils/pages";
-import ImageZoom from "../components/ImageZoom.astro";
+import {getDefaultLocale} from "../utils/i18n";
+import {getPageAvailableLocales, resolveLocalizedPages} from "../utils/pages";
 
 export async function getStaticPaths() {
-    const pages = await getCollection('pages');
-    return pages.map((page) => {
-        const conflict = getReservedPathConflict(page.id);
-        if (conflict) {
-            throw new Error(`Invalid page path ${page.filePath ?? page.id}: ${conflict}. Rename the file.`);
-        }
-        return {
-            params: {slug: page.id},
-            props: {page},
-        };
-    });
+    const locale = getDefaultLocale();
+    const allPages = await getCollection('pages');
+    const pages = resolveLocalizedPages(allPages, locale);
+    return pages.map((page) => ({
+        params: {slug: page.canonicalId},
+        props: {
+            page,
+            availableLocales: getPageAvailableLocales(allPages, page.canonicalId),
+        },
+    }));
 }
 
 interface Props {
-    page: CollectionEntry<'pages'>
+    page: {
+        entry: CollectionEntry<'pages'>;
+        locale: string;
+        canonicalId: string;
+        sourceLocale: string;
+        isFallback: boolean;
+        articleLang: string;
+    };
+    availableLocales: string[];
 }
 
-const {page} = Astro.props;
-const {data} = page;
-const {Content} = await render(page);
+const {page, availableLocales} = Astro.props;
 ---
-<PageLayout title={getTitle(data.title)} description={data.description ?? data.title} comments={data.comments}>
-    <article class="base-card article" data-pagefind-body>
-        <h1>{data.title}</h1>
-        <Content/>
-    </article>
-</PageLayout>
-
-<ImageZoom/>
+<StandalonePageView page={page} availableLocales={availableLocales}/>

@@ -1,0 +1,18 @@
+---
+import TagsIndexView from "../../../components/views/TagsIndexView.astro";
+import {getNonDefaultLocales} from "../../../utils/i18n";
+
+export function getStaticPaths() {
+    return getNonDefaultLocales().map(locale => ({
+        params: {lang: locale},
+        props: {locale},
+    }));
+}
+
+interface Props {
+    locale: string;
+}
+
+const {locale} = Astro.props;
+---
+<TagsIndexView locale={locale}/>

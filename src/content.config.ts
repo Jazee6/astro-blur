@@ -1,4 +1,4 @@
-import {defineCollection,} from 'astro:content';
+import {defineCollection} from 'astro:content';
 import {file, glob} from 'astro/loaders';
 import {z} from 'astro/zod'
 
@@ -8,6 +8,18 @@ const tagSchema = z.string()
     .refine(tag => !tag.includes('/'), "Tags must not contain /")
     .refine(tag => tag !== '.' && tag !== '..', "Tags must not be . or ..")
 
+const langSchema = z.string()
+    .regex(/^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{1,8})*$/, "lang must be a BCP 47 language tag such as zh or en-US")
+    .optional()
+
+const localizedTextSchema = z.union([
+    z.string(),
+    z.record(z.string(), z.string()).refine(
+        obj => Object.keys(obj).length > 0,
+        "Localized text map must not be empty",
+    ),
+])
+
 export const postSchema = z.object({
     title: z.string(),
     description: z.string(),
@@ -15,9 +27,7 @@ export const postSchema = z.object({
     isDraft: z.boolean().optional(),
     pinned: z.boolean().optional().default(false),
     tags: z.array(tagSchema).optional().default([]),
-    lang: z.string()
-        .regex(/^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{1,8})*$/, "lang must be a BCP 47 language tag such as zh or en-US")
-        .optional(),
+    lang: langSchema,
 })
 
 const posts = defineCollection({
@@ -29,6 +39,7 @@ export const pageSchema = z.object({
     title: z.string(),
     description: z.string().optional(),
     comments: z.boolean().optional().default(false),
+    lang: langSchema,
 })
 
 const pages = defineCollection({
@@ -37,9 +48,9 @@ const pages = defineCollection({
 })
 
 const linkSchema = z.object({
-    title: z.string(),
+    title: localizedTextSchema,
     url: z.string(),
-    description: z.string(),
+    description: localizedTextSchema,
     avatar: z.string(),
 })
 
@@ -49,8 +60,8 @@ const links = defineCollection({
 })
 
 const projectSchema = z.object({
-    title: z.string(),
-    description: z.string(),
+    title: localizedTextSchema,
+    description: localizedTextSchema,
     url: z.string().optional(),
     repo: z.string().optional(),
     image: z.string().optional(),

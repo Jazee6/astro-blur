@@ -1,0 +1,41 @@
+---
+// 仅在多语言站点的根路径首页（/）首帧前运行：
+// 若本地无手动选择记录，则按 navigator.languages 匹配已启用的站点语言并重定向。
+import {getDefaultLocale, getEnabledLocales, localizePath} from "../utils/i18n";
+
+const defaultLocale = getDefaultLocale();
+const enabledLocales = getEnabledLocales();
+const localeHomeUrls = Object.fromEntries(
+    enabledLocales.map(locale => [locale, localizePath("/", locale)]),
+);
+---
+<script is:inline define:vars={{defaultLocale, enabledLocales, localeHomeUrls}}>
+    try {
+        if (!localStorage.getItem("locale")) {
+            const langs = (navigator.languages && navigator.languages.length > 0)
+                ? navigator.languages
+                : (navigator.language ? [navigator.language] : []);
+            const exactMap = new Map(enabledLocales.map(l => [l.toLowerCase(), l]));
+            const primaryMap = new Map();
+            for (const l of enabledLocales) {
+                const primary = l.toLowerCase().split("-")[0];
+                if (!primaryMap.has(primary)) primaryMap.set(primary, l);
+            }
+            let matched = defaultLocale;
+            for (const raw of langs) {
+                if (!raw) continue;
+                const lower = raw.toLowerCase();
+                const hit = exactMap.get(lower) ?? primaryMap.get(lower.split("-")[0]);
+                if (hit) {
+                    matched = hit;
+                    break;
+                }
+            }
+            if (matched !== defaultLocale && localeHomeUrls[matched]) {
+                window.location.replace(localeHomeUrls[matched] + window.location.search + window.location.hash);
+            }
+        }
+    } catch {
+        // 存储不可用时（如隐私模式 SecurityError）保持默认语言，不做跳转
+    }
+</script>

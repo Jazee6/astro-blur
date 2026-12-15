@@ -1,11 +1,18 @@
 ---
 import {version} from "../../package.json";
-import {siteConfig} from "../config";
+import {getDefaultLocale, getLocaleConfig} from "../utils/i18n";
+
+interface Props {
+    locale?: string;
+}
+
+const {locale = getDefaultLocale()} = Astro.props;
+const localeConfig = getLocaleConfig(locale);
 ---
 
 <footer class="relative mt-auto bg-base h-16 shrink-0 py-2">
     <div class="container-global text-secondary text-sm flex flex-col justify-center h-full">
-        <div>&copy; {new Date().getFullYear()} {siteConfig.author}</div>
+        <div>&copy; {new Date().getFullYear()} {localeConfig.author}</div>
         <div>
             Powered by <a class="text-primary hover:text-secondary hover:underline transition-colors"
                           href="https://github.com/Jazee6/astro-blur"

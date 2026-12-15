@@ -1,0 +1,39 @@
+---
+import PostView from "../../../components/views/PostView.astro";
+import {getNonDefaultLocales} from "../../../utils/i18n";
+import {
+    getLocalizedTimeline,
+    getPostAvailableLocales,
+    getPublishedPosts,
+    resolveLocalizedPosts,
+    type LocalizedPost,
+} from "../../../utils/posts";
+
+export async function getStaticPaths() {
+    const locales = getNonDefaultLocales();
+    if (locales.length === 0) return [];
+    const allPosts = await getPublishedPosts();
+    return locales.flatMap(locale => {
+        const timeline = getLocalizedTimeline(resolveLocalizedPosts(allPosts, locale));
+        return timeline.map((post, index) => ({
+            params: {lang: locale, slug: post.canonicalId},
+            props: {
+                post,
+                prev: timeline[index - 1] ?? null,
+                next: timeline[index + 1] ?? null,
+                availableLocales: getPostAvailableLocales(allPosts, post.canonicalId),
+            },
+        }));
+    });
+}
+
+interface Props {
+    post: LocalizedPost;
+    prev: LocalizedPost | null;
+    next: LocalizedPost | null;
+    availableLocales: string[];
+}
+
+const {post, prev, next, availableLocales} = Astro.props;
+---
+<PostView post={post} prev={prev} next={next} availableLocales={availableLocales}/>

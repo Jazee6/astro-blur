@@ -1,0 +1,129 @@
+---
+import {getTitle, serializeJsonLd} from "../../utils";
+import {normalizeTag} from "../../utils/tags";
+import {siteConfig} from "../../config";
+import {
+    buildLocaleLinks,
+    contentLang,
+    getLocaleConfig,
+    getMessages,
+    localizePath,
+} from "../../utils/i18n";
+import type {LocalizedPost} from "../../utils/posts";
+import Badge from "../Badge.astro";
+import FallbackNotice from "../FallbackNotice.astro";
+import {render} from 'astro:content';
+import MainLayout from "../../layouts/MainLayout.astro";
+import Comment from "../Comment.astro";
+import Toc from "../Toc.astro";
+import MobileToc from "../MobileToc.astro";
+import ImageZoom from "../ImageZoom.astro";
+
+interface Props {
+    post: LocalizedPost;
+    prev: LocalizedPost | null;
+    next: LocalizedPost | null;
+    availableLocales: string[];
+}
+
+const {post, prev, next, availableLocales} = Astro.props;
+const {entry, locale, canonicalId, isFallback, articleLang} = post;
+const {data} = entry;
+const {Content, headings, remarkPluginFrontmatter} = await render(entry);
+const localeConfig = getLocaleConfig(locale);
+const t = getMessages(locale);
+
+// 文章语言只标注文章自身文字（标题、正文、目录项），日期、标签等周边界面沿用当前语言
+const lang = contentLang(articleLang, localeConfig.lang);
+const canonicalPostPath = `/posts/${canonicalId}`;
+const alternates = buildLocaleLinks(canonicalPostPath, availableLocales);
+
+const articleUrl = new URL(localizePath(canonicalPostPath, locale), Astro.site).href;
+const blogPostingJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: data.title,
+    description: data.description,
+    datePublished: data.pubDate.toISOString(),
+    dateModified: remarkPluginFrontmatter.lastModified,
+    author: {
+        '@type': 'Person',
+        name: localeConfig.author,
+        url: siteConfig.site,
+    },
+    url: articleUrl,
+    inLanguage: articleLang,
+};
+---
+<MainLayout
+    title={getTitle(data.title, locale)}
+    description={data.description}
+    ogType="article"
+    pubDate={data.pubDate}
+    lastModified={remarkPluginFrontmatter.lastModified}
+    locale={locale}
+    alternates={alternates}
+>
+    <script is:inline slot="head" type="application/ld+json" set:html={serializeJsonLd(blogPostingJsonLd)}/>
+    <Toc slot="aside" headings={headings} lang={lang} locale={locale}/>
+    <div class='flex flex-col gap-4 grow min-w-0'>
+        <article class="article base-card grow" data-pagefind-body data-pagefind-meta={lang && `lang:${lang}`}>
+            {isFallback && <FallbackNotice locale={locale}/>}
+            <h1 lang={lang}>{data.title}</h1>
+
+            <div class="flex gap-2 not-prose flex-wrap">
+                <Badge icon="material-symbols:edit-calendar-rounded">
+                    {new Date(remarkPluginFrontmatter.lastModified).toLocaleDateString(localeConfig.lang)}
+                </Badge>
+                {data.tags.map(tag => (
+                        <a href={localizePath(`/tags/${encodeURIComponent(normalizeTag(tag))}`, locale)}>
+                            <Badge icon="material-symbols:tag-rounded">{tag}</Badge>
+                        </a>
+                ))}
+            </div>
+
+            <MobileToc headings={headings} lang={lang} locale={locale}/>
+
+            {lang ? (
+                    <div lang={lang} class="*:last:mb-0">
+                        <Content/>
+                    </div>
+            ) : <Content/>}
+        </article>
+
+        {(prev || next) && (
+                <nav class="flex gap-4">
+                    {prev ? (
+                                    <a href={localizePath(`/posts/${prev.canonicalId}`, locale)}
+                                       class="flex-1 min-w-0 card p-3">
+                                        <p class="text-secondary text-sm mb-1">{t.previousPost}</p>
+                                        <p class="font-bold truncate" lang={contentLang(prev.articleLang, localeConfig.lang)}>{prev.entry.data.title}</p>
+                                    </a>
+                        ) :
+                            <div class="flex-1"/>}
+                    {next ? (
+                                    <a href={localizePath(`/posts/${next.canonicalId}`, locale)}
+                                       class="flex-1 min-w-0 card p-3 text-right">
+                                        <p class="text-secondary text-sm mb-1">{t.nextPost}</p>
+                                        <p class="font-bold truncate" lang={contentLang(next.articleLang, localeConfig.lang)}>{next.entry.data.title}</p>
+                                    </a>
+                        ) :
+                            <div class="flex-1"/>}
+                </nav>
+        )}
+
+        <Comment locale={locale} path={canonicalPostPath}/>
+    </div>
+</MainLayout>
+
+<ImageZoom/>
+
+<script>
+    // 带 hash 到达时，浏览器首次锚点定位发生在图片加载前，布局变化后会漂移；
+    // 等 load 后重新对齐一次（scrollIntoView 会应用 prose 标题的 scroll-my-20 偏移）
+    window.addEventListener('load', () => {
+        const hash = decodeURIComponent(location.hash.slice(1));
+        if (!hash) return;
+        document.getElementById(hash)?.scrollIntoView({block: 'start'});
+    });
+</script>

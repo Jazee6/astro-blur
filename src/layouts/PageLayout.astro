@@ -1,15 +1,18 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
 import Comment from "../components/Comment.astro";
+import {getDefaultLocale} from "../utils/i18n";
 import type {ComponentProps} from "astro/types";
 
 type Props = ComponentProps<typeof BaseLayout> & {
     comments?: boolean;
+    commentPath?: string;
 }
 
-const {comments, ...baseProps} = Astro.props
+const {comments, commentPath, ...baseProps} = Astro.props;
+const locale = baseProps.locale ?? getDefaultLocale();
 ---
-<BaseLayout {...baseProps}>
+<BaseLayout {...baseProps} locale={locale}>
     <Fragment slot="head">
         <slot name="head"/>
     </Fragment>
@@ -17,9 +20,7 @@ const {comments, ...baseProps} = Astro.props
         <div class="container-global">
             <slot/>
 
-            {comments && <Comment/>}
+            {comments && <Comment locale={locale} path={commentPath}/>}
         </div>
     </main>
 </BaseLayout>
-
-

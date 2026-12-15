@@ -1,23 +1,44 @@
 ---
-import {siteConfig, navBarConfig} from "../config";
+import {navBarConfig} from "../config";
 import {Icon} from 'astro-icon/components'
-import {t} from "../utils/i18n";
+import {
+    getDefaultLocale,
+    getLocaleConfig,
+    getMessages,
+    isMultiLanguage,
+    localizePath,
+    resolveLocalizedText,
+    type AlternateLink,
+} from "../utils/i18n";
+
+interface Props {
+    locale?: string;
+    alternates?: AlternateLink[];
+}
+
+const {locale = getDefaultLocale(), alternates = []} = Astro.props;
+const localeConfig = getLocaleConfig(locale);
+const t = getMessages(locale);
+const showLanguageSwitcher = isMultiLanguage() && alternates.length > 1;
+const navLinks = navBarConfig.links.map((link) => ({
+    name: resolveLocalizedText(link.name, locale),
+    url: localizePath(link.url, locale),
+    target: link.target,
+}));
 ---
 
 <header class="fixed h-16 w-full blur-global z-10">
     <div class="container-global h-full flex items-center">
         <div class="text-xl font-bold cursor-pointer">
-            <a href="/">{siteConfig.title}</a>
+            <a href={localizePath('/', locale)}>{localeConfig.title}</a>
         </div>
 
         <nav class="ml-auto max-sm:hidden">
             {
-                navBarConfig.links.map((link) => {
-                    return (
-                            <a class="ml-8 hover:text-secondary transition-colors" href={link.url}
-                               target={link.target} rel={link.target === '_blank' ? 'noopener noreferrer' : undefined}>{link.name}</a>
-                    )
-                })
+                navLinks.map((link) => (
+                    <a class="ml-8 hover:text-secondary transition-colors" href={link.url}
+                       target={link.target} rel={link.target === '_blank' ? 'noopener noreferrer' : undefined}>{link.name}</a>
+                ))
             }
         </nav>
         <div class="relative ml-auto hidden max-sm:flex">
@@ -25,25 +46,46 @@ import {t} from "../utils/i18n";
                 <Icon class="w-6 h-6 m-auto" name="material-symbols:menu-rounded"/>
             </button>
             <nav id="menu-dropdown"
-                 class="absolute top-8 right-0 rounded-xl shadow-xl bg-base hidden origin-top-right transition-[opacity,scale,display] transition-discrete starting:opacity-0 starting:scale-95 [&.hidden]:opacity-0 [&.hidden]:scale-95">
+                 class="absolute top-10 right-0 rounded-xl shadow-xl bg-base hidden origin-top-right transition-[opacity,scale,display] transition-discrete starting:opacity-0 starting:scale-95 [&.hidden]:opacity-0 [&.hidden]:scale-95">
                 {
-                    navBarConfig.links.map((link) => {
-                        return (
-                                <a class="flex items-center pl-2 py-2 first:rounded-t-xl last:rounded-b-xl hover:bg-hover transition-colors"
-                                   href={link.url}
-                                   target={link.target}
-                                   rel={link.target === '_blank' ? 'noopener noreferrer' : undefined}>
-                                    {link.name}
-                                    <Icon class="w-6 h-6 ml-auto" name="material-symbols:chevron-right-rounded"/>
-                                </a>
-                        )
-                    })
+                    navLinks.map((link) => (
+                        <a class="flex items-center pl-3 pr-2 py-2 first:rounded-t-xl last:rounded-b-xl hover:bg-hover transition-colors whitespace-nowrap"
+                           href={link.url}
+                           target={link.target}
+                           rel={link.target === '_blank' ? 'noopener noreferrer' : undefined}>
+                            {link.name}
+                            <Icon class="w-6 h-6 ml-auto" name="material-symbols:chevron-right-rounded"/>
+                        </a>
+                    ))
                 }
             </nav>
         </div>
         <button id="search" class="ml-4 icon-button" aria-label={t.search}>
             <Icon class="block w-6 h-6 m-auto" name="material-symbols:search-rounded"/>
         </button>
+        {showLanguageSwitcher && (
+            <div class="relative ml-2 max-sm:ml-4">
+                <button id="lang-switch" class="icon-button" aria-label={t.switchLanguage} aria-expanded="false" aria-controls="lang-dropdown">
+                    <Icon class="block w-6 h-6 m-auto" name="material-symbols:translate-rounded"/>
+                </button>
+                <nav id="lang-dropdown"
+                     aria-label={t.switchLanguage}
+                     class="absolute top-10 right-0 min-w-28 rounded-xl shadow-xl bg-base hidden origin-top-right transition-[opacity,scale,display] transition-discrete starting:opacity-0 starting:scale-95 [&.hidden]:opacity-0 [&.hidden]:scale-95">
+                    {alternates.map((item) => (
+                        <a class:list={[
+                            "flex items-center px-3 py-2 first:rounded-t-xl last:rounded-b-xl hover:bg-hover transition-colors whitespace-nowrap",
+                            item.locale === locale && "font-bold text-primary bg-hover/60",
+                        ]}
+                           href={item.href}
+                           hreflang={item.lang}
+                           aria-current={item.locale === locale ? "true" : undefined}
+                           data-locale-switch={item.locale}>
+                            {item.label}
+                        </a>
+                    ))}
+                </nav>
+            </div>
+        )}
         <button id="theme" class="ml-2 max-sm:ml-4 icon-button" aria-label={t.themeToggle}>
             <Icon class="hidden in-data-[theme-mode=system]:block w-6 h-6 m-auto" name="material-symbols:computer-outline-rounded"/>
             <Icon class="hidden in-data-[theme-mode=light]:block w-6 h-6 m-auto" name="material-symbols:light-mode-outline-rounded"/>
@@ -55,30 +97,65 @@ import {t} from "../utils/i18n";
 <script is:inline>
     const menuButton = document.querySelector("#menu");
     const menuDropdown = document.querySelector("#menu-dropdown");
+    const langButton = document.querySelector("#lang-switch");
+    const langDropdown = document.querySelector("#lang-dropdown");
+
+    const closeMenu = () => {
+        menuDropdown?.classList.add("hidden");
+        menuButton?.setAttribute("aria-expanded", "false");
+    };
+
+    const closeLang = () => {
+        langDropdown?.classList.add("hidden");
+        langButton?.setAttribute("aria-expanded", "false");
+    };
 
     if (menuButton && menuDropdown) {
-        const closeMenu = () => {
-            menuDropdown.classList.add("hidden");
-            menuButton.setAttribute("aria-expanded", "false");
-        };
-
         menuButton.addEventListener("click", (e) => {
             e.stopPropagation();
+            closeLang();
             const isOpen = !menuDropdown.classList.toggle("hidden");
             menuButton.setAttribute("aria-expanded", String(isOpen));
         });
 
         menuDropdown.addEventListener("click", (e) => e.stopPropagation());
         menuDropdown.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeMenu));
-        document.addEventListener("click", closeMenu);
-        document.documentElement.addEventListener("keydown", (e) => {
-            if (e.key === "Escape") closeMenu();
+    }
+
+    if (langButton && langDropdown) {
+        langButton.addEventListener("click", (e) => {
+            e.stopPropagation();
+            closeMenu();
+            const isOpen = !langDropdown.classList.toggle("hidden");
+            langButton.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        langDropdown.addEventListener("click", (e) => e.stopPropagation());
+        langDropdown.querySelectorAll("a[data-locale-switch]").forEach((a) => {
+            a.addEventListener("click", () => {
+                const targetLocale = a.getAttribute("data-locale-switch");
+                if (targetLocale) {
+                    try {
+                        localStorage.setItem("locale", targetLocale);
+                    } catch {
+                        // 存储不可用时仍正常跳转
+                    }
+                }
+                closeLang();
+            });
         });
     }
+
+    document.addEventListener("click", () => {
+        closeMenu();
+        closeLang();
+    });
 
     const searchButton = document.querySelector("#search");
 
     searchButton?.addEventListener("click", () => {
+        closeMenu();
+        closeLang();
         const searchContainer = document.querySelector("#search-container")
         searchContainer?.classList.toggle("hidden")
         searchContainer?.querySelector("input")?.focus()
@@ -91,14 +168,17 @@ import {t} from "../utils/i18n";
     document.documentElement.addEventListener("keydown", (e) => {
         if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !isTyping(e.target)) {
             e.preventDefault()
+            closeMenu()
+            closeLang()
             const searchContainer = document.querySelector("#search-container")
             searchContainer?.classList.remove("hidden")
             searchContainer?.querySelector("input")?.focus()
         }
         if (e.key === "Escape") {
+            closeMenu()
+            closeLang()
             const searchContainer = document.querySelector("#search-container")
             searchContainer?.classList.add("hidden")
         }
     })
 </script>
-

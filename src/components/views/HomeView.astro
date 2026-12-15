@@ -1,0 +1,30 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import Pagination from "../Pagination.astro";
+import PostCard from "../PostCard.astro";
+import {buildLocaleLinks, getDefaultLocale} from "../../utils/i18n";
+import type {LocalizedPost} from "../../utils/posts";
+import type {Page} from "astro";
+
+interface Props {
+    locale: string;
+    page: Page<LocalizedPost>;
+}
+
+const {locale, page} = Astro.props;
+const isFirstPage = page.currentPage === 1;
+const alternates = buildLocaleLinks("/", isFirstPage ? undefined : [locale]);
+const enableAutoRedirect = locale === getDefaultLocale() && isFirstPage;
+---
+<MainLayout locale={locale} alternates={alternates} enableAutoRedirect={enableAutoRedirect}>
+    <div class="grow">
+        <ul class="flex flex-col gap-4">
+            {
+                page.data.map((post) => (
+                    <PostCard post={post}/>
+                ))
+            }
+        </ul>
+        <Pagination class="mt-4 w-fit ml-auto" page={page} locale={locale}/>
+    </div>
+</MainLayout>

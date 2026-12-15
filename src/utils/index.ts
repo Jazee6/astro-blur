@@ -1,4 +1,4 @@
-import {siteConfig} from "../config.ts";
+import {getDefaultLocale, getLocaleConfig} from "./i18n.ts";
 import type {CollectionEntry} from 'astro:content';
 
 export function debounce<T extends (...args: Parameters<T>) => ReturnType<T>>(fn: T, delay: number = 100) {
@@ -25,8 +25,8 @@ export function getTocHeadings<T extends {depth: number}>(headings: T[]): T[] {
     return headings.filter(h => h.depth === 2 || h.depth === 3);
 }
 
-export function getTitle(title: string) {
-    return title + ' - ' + siteConfig.title
+export function getTitle(title: string, locale: string = getDefaultLocale()) {
+    return title + ' - ' + getLocaleConfig(locale).title
 }
 
 /**

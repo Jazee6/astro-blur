@@ -1,0 +1,38 @@
+---
+import StandalonePageView from "../../components/views/StandalonePageView.astro";
+import {getCollection} from 'astro:content';
+import type {CollectionEntry} from 'astro:content';
+import {getNonDefaultLocales} from "../../utils/i18n";
+import {getPageAvailableLocales, resolveLocalizedPages} from "../../utils/pages";
+
+export async function getStaticPaths() {
+    const locales = getNonDefaultLocales();
+    if (locales.length === 0) return [];
+    const allPages = await getCollection('pages');
+    return locales.flatMap(locale => {
+        const pages = resolveLocalizedPages(allPages, locale);
+        return pages.map((page) => ({
+            params: {lang: locale, slug: page.canonicalId},
+            props: {
+                page,
+                availableLocales: getPageAvailableLocales(allPages, page.canonicalId),
+            },
+        }));
+    });
+}
+
+interface Props {
+    page: {
+        entry: CollectionEntry<'pages'>;
+        locale: string;
+        canonicalId: string;
+        sourceLocale: string;
+        isFallback: boolean;
+        articleLang: string;
+    };
+    availableLocales: string[];
+}
+
+const {page, availableLocales} = Astro.props;
+---
+<StandalonePageView page={page} availableLocales={availableLocales}/>

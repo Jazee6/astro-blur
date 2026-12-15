@@ -2,7 +2,7 @@ import {afterEach, describe, expect, test} from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import {createPost, PostPathError, resolvePostPath} from "./new-post";
+import {createPost, parseCliArgs, PostPathError, resolvePostPath} from "./new-post";
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "astro-blur-new-post-"));
 
@@ -82,5 +82,39 @@ describe("createPost", () => {
     test("非法路径不产生任何文件", () => {
         expect(() => createPost("../escape", root)).toThrow(PostPathError);
         expect(fs.readdirSync(root)).toHaveLength(0);
+    });
+
+    test("支持 --lang 为非默认语言创建到语言子目录", () => {
+        const multiConfig = {
+            language: "en",
+            title: "Astro Blur",
+            description: "Desc",
+            keywords: "astro",
+            author: "Author",
+            locales: {
+                en: {label: "English"},
+                zh: {label: "中文"},
+            },
+        };
+        const zhPath = createPost("notes/hello", root, {lang: "zh", config: multiConfig});
+        expect(zhPath).toBe(path.join(root, "zh/notes/hello.md"));
+        expect(fs.existsSync(zhPath)).toBe(true);
+
+        const enPath = createPost("notes/hello", root, {lang: "en", config: multiConfig});
+        expect(enPath).toBe(path.join(root, "notes/hello.md"));
+        expect(fs.existsSync(enPath)).toBe(true);
+
+        expect(() => createPost("hello", root, {lang: "fr", config: multiConfig})).toThrow(PostPathError);
+    });
+});
+
+describe("parseCliArgs", () => {
+    test("解析文章路径与可选 --lang / -l 参数", () => {
+        expect(parseCliArgs(["hello"])).toEqual({input: "hello", lang: undefined});
+        expect(parseCliArgs(["hello", "--lang", "zh"])).toEqual({input: "hello", lang: "zh"});
+        expect(parseCliArgs(["-l", "zh", "notes/hello"])).toEqual({input: "notes/hello", lang: "zh"});
+        expect(parseCliArgs(["hello", "--lang=zh"])).toEqual({input: "hello", lang: "zh"});
+        expect(() => parseCliArgs(["hello", "--lang"])).toThrow(PostPathError);
+        expect(() => parseCliArgs(["hello", "--unknown"])).toThrow(PostPathError);
     });
 });

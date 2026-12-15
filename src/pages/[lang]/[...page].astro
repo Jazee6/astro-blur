@@ -1,0 +1,29 @@
+---
+import {siteConfig} from "../../config";
+import HomeView from "../../components/views/HomeView.astro";
+import {getNonDefaultLocales} from "../../utils/i18n";
+import {getPublishedPosts, resolveLocalizedPosts, type LocalizedPost} from "../../utils/posts";
+import type {GetStaticPathsOptions, Page} from "astro";
+
+export async function getStaticPaths({paginate}: GetStaticPathsOptions) {
+    const locales = getNonDefaultLocales();
+    if (locales.length === 0) return [];
+    const allPosts = await getPublishedPosts();
+    return locales.flatMap(locale => {
+        const posts = resolveLocalizedPosts(allPosts, locale);
+        return paginate(posts, {
+            pageSize: siteConfig.pageSize,
+            params: {lang: locale},
+            props: {locale},
+        });
+    });
+}
+
+interface Props {
+    locale: string;
+    page: Page<LocalizedPost>;
+}
+
+const {locale, page} = Astro.props;
+---
+<HomeView locale={locale} page={page}/>

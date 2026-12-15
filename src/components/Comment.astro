@@ -1,11 +1,30 @@
 ---
 import {siteConfig} from "../config";
-import {t} from "../utils/i18n";
+import {getDefaultLocale, getLocaleConfig, getMessages} from "../utils/i18n";
+
+interface Props {
+    locale?: string;
+    /** 规范路径（不含语言前缀），用于让互译文章/独立页面共享同一个评论区 */
+    path?: string;
+}
+
+const {locale = getDefaultLocale(), path} = Astro.props;
+const t = getMessages(locale);
+const localeConfig = getLocaleConfig(locale);
 ---
 
 {siteConfig.twikooUri && (
     <div class="bg-base rounded-xl px-6 pt-2 pb-4 mt-4">
-        <div id="comment" class="h-64 animate-pulse bg-back rounded-xl mt-2" role="status" aria-label={t.commentsLoading} data-twikoo-uri={siteConfig.twikooUri} data-unavailable={t.commentsUnavailable}></div>
+        <div
+            id="comment"
+            class="h-64 animate-pulse bg-back rounded-xl mt-2"
+            role="status"
+            aria-label={t.commentsLoading}
+            data-twikoo-uri={siteConfig.twikooUri}
+            data-twikoo-lang={localeConfig.lang}
+            data-twikoo-path={path}
+            data-unavailable={t.commentsUnavailable}
+        ></div>
     </div>
 )}
 
@@ -19,6 +38,9 @@ import {t} from "../utils/i18n";
     const twikooUri = container?.dataset.twikooUri;
 
     if (container && twikooUri) {
+        const twikooLang = container.dataset.twikooLang || document.documentElement.lang || navigator.language;
+        const twikooPath = container.dataset.twikooPath;
+
         const markUnavailable = (error: unknown) => {
             console.error("Failed to load Twikoo comments:", error);
             container.classList.remove("h-64", "animate-pulse", "bg-back");
@@ -45,11 +67,15 @@ import {t} from "../utils/i18n";
                 return;
             }
             try {
-                twikoo.init({
+                const options: Record<string, unknown> = {
                     envId: twikooUri,
                     el: "#comment",
-                    lang: navigator.language,
-                }).then(markAvailable).catch(markUnavailable);
+                    lang: twikooLang,
+                };
+                if (twikooPath) {
+                    options.path = twikooPath;
+                }
+                twikoo.init(options).then(markAvailable).catch(markUnavailable);
             } catch (error) {
                 markUnavailable(error);
             }
