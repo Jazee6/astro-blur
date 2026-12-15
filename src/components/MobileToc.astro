@@ -2,14 +2,16 @@
 import type {MarkdownHeading} from "astro";
 import {Icon} from "astro-icon/components";
 import {getTocHeadings} from "../utils";
-import {t} from "../utils/i18n";
+import {getDefaultLocale, getMessages} from "../utils/i18n";
 
 interface Props {
     headings: MarkdownHeading[];
     lang?: string;
+    locale?: string;
 }
 
-const {headings, lang} = Astro.props;
+const {headings, lang, locale = getDefaultLocale()} = Astro.props;
+const t = getMessages(locale);
 const items = getTocHeadings(headings);
 ---
 

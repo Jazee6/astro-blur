@@ -1,5 +1,12 @@
 ---
-import {t} from "../utils/i18n";
+import {getDefaultLocale, getMessages} from "../utils/i18n";
+
+interface Props {
+    locale?: string;
+}
+
+const {locale = getDefaultLocale()} = Astro.props;
+const t = getMessages(locale);
 ---
 <!-- 开合过渡：hidden 切换时 display 随过渡结束才变化（transition-discrete），打开时从 starting 样式进入 -->
 <div id="search-container"

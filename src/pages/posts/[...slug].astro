@@ -1,120 +1,36 @@
 ---
-import {getTimeline, getTitle, serializeJsonLd} from "../../utils";
-import {getPublishedPosts} from "../../utils/posts";
-import {normalizeTag} from "../../utils/tags";
-import {siteConfig} from "../../config";
-import {contentLang, t} from "../../utils/i18n";
-import Badge from "../../components/Badge.astro";
-import {render} from 'astro:content';
-import type {CollectionEntry} from 'astro:content';
-import MainLayout from "../../layouts/MainLayout.astro";
-import Comment from "../../components/Comment.astro";
-import Toc from "../../components/Toc.astro";
-import MobileToc from "../../components/MobileToc.astro";
-import ImageZoom from "../../components/ImageZoom.astro";
+import PostView from "../../components/views/PostView.astro";
+import {getDefaultLocale} from "../../utils/i18n";
+import {
+    getLocalizedTimeline,
+    getPostAvailableLocales,
+    getPublishedPosts,
+    resolveLocalizedPosts,
+    type LocalizedPost,
+} from "../../utils/posts";
 
 export async function getStaticPaths() {
-    // 沿文章时间线导航：上一篇为更早发布，下一篇为更晚发布
-    const timeline = getTimeline(await getPublishedPosts());
+    const locale = getDefaultLocale();
+    const allPosts = await getPublishedPosts();
+    const timeline = getLocalizedTimeline(resolveLocalizedPosts(allPosts, locale));
     return timeline.map((post, index) => ({
-        params: {slug: post.id},
+        params: {slug: post.canonicalId},
         props: {
             post,
             prev: timeline[index - 1] ?? null,
             next: timeline[index + 1] ?? null,
+            availableLocales: getPostAvailableLocales(allPosts, post.canonicalId),
         },
     }));
 }
 
 interface Props {
-    post: CollectionEntry<'posts'>;
-    prev: CollectionEntry<'posts'> | null;
-    next: CollectionEntry<'posts'> | null;
+    post: LocalizedPost;
+    prev: LocalizedPost | null;
+    next: LocalizedPost | null;
+    availableLocales: string[];
 }
 
-const {post, prev, next} = Astro.props;
-const {data} = post;
-const {Content, headings, remarkPluginFrontmatter} = await render(post);
-// 文章语言只标注文章自身文字（标题、正文、目录项），日期、标签等周边界面沿用站点语言
-const lang = contentLang(data.lang);
-
-const articleUrl = new URL(`/posts/${post.id}`, Astro.site).href;
-const blogPostingJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: data.title,
-    description: data.description,
-    datePublished: data.pubDate.toISOString(),
-    dateModified: remarkPluginFrontmatter.lastModified,
-    author: {
-        '@type': 'Person',
-        name: siteConfig.author,
-        url: siteConfig.site,
-    },
-    url: articleUrl,
-    inLanguage: data.lang ?? siteConfig.language,
-};
+const {post, prev, next, availableLocales} = Astro.props;
 ---
-<MainLayout title={getTitle(data.title)} description={data.description} ogType="article" pubDate={data.pubDate} lastModified={remarkPluginFrontmatter.lastModified}>
-    <script is:inline slot="head" type="application/ld+json" set:html={serializeJsonLd(blogPostingJsonLd)}/>
-    <Toc slot="aside" headings={headings} lang={lang}/>
-    <div class='flex flex-col gap-4 grow min-w-0'>
-        <article class="article base-card grow" data-pagefind-body data-pagefind-meta={lang && `lang:${lang}`}>
-            <h1 lang={lang}>{data.title}</h1>
-
-            <div class="flex gap-2 not-prose flex-wrap">
-                <Badge icon="material-symbols:edit-calendar-rounded">
-                    {new Date(remarkPluginFrontmatter.lastModified).toLocaleDateString(siteConfig.language)}
-                </Badge>
-                {data.tags.map(tag => (
-                        <a href={`/tags/${encodeURIComponent(normalizeTag(tag))}`}>
-                            <Badge icon="material-symbols:tag-rounded">{tag}</Badge>
-                        </a>
-                ))}
-            </div>
-
-            <MobileToc headings={headings} lang={lang}/>
-
-            {lang ? (
-                    <div lang={lang} class="*:last:mb-0">
-                        <Content/>
-                    </div>
-            ) : <Content/>}
-        </article>
-
-        {(prev || next) && (
-                <nav class="flex gap-4">
-                    {prev ? (
-                                    <a href={`/posts/${prev.id}`}
-                                       class="flex-1 min-w-0 card p-3">
-                                        <p class="text-secondary text-sm mb-1">{t.previousPost}</p>
-                                        <p class="font-bold truncate" lang={contentLang(prev.data.lang)}>{prev.data.title}</p>
-                                    </a>
-                        ) :
-                            <div class="flex-1"/>}
-                    {next ? (
-                                    <a href={`/posts/${next.id}`}
-                                       class="flex-1 min-w-0 card p-3 text-right">
-                                        <p class="text-secondary text-sm mb-1">{t.nextPost}</p>
-                                        <p class="font-bold truncate" lang={contentLang(next.data.lang)}>{next.data.title}</p>
-                                    </a>
-                        ) :
-                            <div class="flex-1"/>}
-                </nav>
-        )}
-
-        <Comment/>
-    </div>
-</MainLayout>
-
-<ImageZoom/>
-
-<script>
-    // 带 hash 到达时，浏览器首次错点定位发生在图片加载前，布局变化后会漂移；
-    // 等 load 后重新对齐一次（scrollIntoView 会应用 prose 标题的 scroll-my-20 偏移）
-    window.addEventListener('load', () => {
-        const hash = decodeURIComponent(location.hash.slice(1));
-        if (!hash) return;
-        document.getElementById(hash)?.scrollIntoView({block: 'start'});
-    });
-</script>
+<PostView post={post} prev={prev} next={next} availableLocales={availableLocales}/>

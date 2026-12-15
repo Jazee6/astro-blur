@@ -1,0 +1,55 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import PostCard from "../PostCard.astro";
+import Pagination from "../Pagination.astro";
+import {getTitle} from "../../utils";
+import {buildLocaleLinks, getMessages, localizePath} from "../../utils/i18n";
+import type {LocalizedPost} from "../../utils/posts";
+import type {TagEntry} from "../../utils/tags";
+import type {Page} from "astro";
+
+interface Props {
+    locale: string;
+    page: Page<LocalizedPost>;
+    tag: TagEntry;
+    availableLocales: string[];
+}
+
+const {locale, page, tag, availableLocales} = Astro.props;
+const t = getMessages(locale);
+const canonicalTagPath = `/tags/${encodeURIComponent(tag.id)}`;
+const tagUrl = localizePath(canonicalTagPath, locale);
+const alternates = buildLocaleLinks(
+    canonicalTagPath,
+    page.currentPage === 1 ? availableLocales : [locale],
+);
+---
+
+<MainLayout
+    title={getTitle(t.tagTitle(tag.label), locale)}
+    description={t.tagDescription(tag.label)}
+    locale={locale}
+    alternates={alternates}
+>
+    <div class="grow flex flex-col gap-2">
+        <div class='flex justify-between items-baseline p-1'>
+            <h1 class="text-2xl font-bold">#{tag.label}</h1>
+            <a href={localizePath("/tags", locale)} class="text-secondary hover:text-primary transition-colors">
+                {t.allTags}
+            </a>
+        </div>
+
+        <ul class="flex flex-col gap-4">
+            {page.data.map(post => (
+                    <PostCard post={post}/>
+            ))}
+        </ul>
+
+        <Pagination
+            class="mt-2 w-fit ml-auto"
+            page={page}
+            locale={locale}
+            getUrl={(p) => p === 1 ? tagUrl : `${tagUrl}/${p}`}
+        />
+    </div>
+</MainLayout>

@@ -1,0 +1,21 @@
+---
+import {Icon} from "astro-icon/components";
+import {getDefaultLocale, getLocaleConfig, getMessages} from "../utils/i18n";
+
+interface Props {
+    locale: string;
+}
+
+const {locale} = Astro.props;
+const t = getMessages(locale);
+const defaultLabel = getLocaleConfig(getDefaultLocale()).label;
+---
+
+<div
+    class="not-prose mb-4 flex items-center gap-2 rounded-xl bg-back px-4 py-2.5 text-sm text-secondary"
+    role="note"
+    data-pagefind-ignore
+>
+    <Icon class="w-5 h-5 shrink-0" name="material-symbols:info-outline-rounded" aria-hidden="true"/>
+    <span>{t.fallbackNotice(defaultLabel)}</span>
+</div>

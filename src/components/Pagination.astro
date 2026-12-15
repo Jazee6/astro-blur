@@ -1,16 +1,17 @@
 ---
-import type {CollectionEntry} from "astro:content";
 import type {Page} from "astro";
 import {Icon} from 'astro-icon/components'
-import {t} from "../utils/i18n";
+import {getDefaultLocale, getMessages, localizePath} from "../utils/i18n";
 
 interface Props {
-    page: Page<CollectionEntry<'posts'>>
+    page: Page<unknown>
     class?: string
+    locale?: string
     getUrl?: (page: number) => string
 }
 
-const {page, class: className, getUrl: customGetUrl} = Astro.props
+const {page, class: className, locale = getDefaultLocale(), getUrl: customGetUrl} = Astro.props
+const t = getMessages(locale)
 
 let count = 1
 let l = page.currentPage
@@ -40,7 +41,7 @@ if (r === page.lastPage - 2) pages.push(page.lastPage - 1);
 if (r < page.lastPage) pages.push(page.lastPage);
 
 const getUrl = (page: number) => {
-    return customGetUrl ? customGetUrl(page) : (page === 1 ? '/' : `/${page}`)
+    return customGetUrl ? customGetUrl(page) : localizePath(page === 1 ? '/' : `/${page}`, locale)
 }
 ---
 <div class:list={[className, 'flex gap-2']}>

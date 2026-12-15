@@ -1,25 +1,5 @@
 ---
-import PageLayout from "../layouts/PageLayout.astro";
-import {getTitle} from "../utils";
-import {getCollection} from "astro:content";
-import {t} from "../utils/i18n";
-
-const links = await getCollection("links");
-// 保留 links.json 中的声明顺序，不做构建期随机打乱
-const data = links.map(({data}) => data);
+import LinksView from "../components/views/LinksView.astro";
+import {getDefaultLocale} from "../utils/i18n";
 ---
-<PageLayout comments={true} title={getTitle(t.links)} description={t.linksDescription}>
-    <ul data-pagefind-body class="grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-4">
-        {data.map(({title, description, url, avatar}) => (
-                <li>
-                    <a href={url} target="_blank" rel="noopener noreferrer" class="flex h-24 card p-2">
-                        <img src={avatar} alt={title} class="w-20 rounded-full shrink-0"/>
-                        <div class="ml-4">
-                            <h2 class="font-bold text-xl line-clamp-1">{title}</h2>
-                            <p class="line-clamp-2">{description}</p>
-                        </div>
-                    </a>
-                </li>
-        ))}
-    </ul>
-</PageLayout>
+<LinksView locale={getDefaultLocale()}/>

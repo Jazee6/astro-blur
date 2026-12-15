@@ -1,32 +1,20 @@
 ---
 import {siteConfig} from "../config";
-import MainLayout from "../layouts/MainLayout.astro";
-import Pagination from "../components/Pagination.astro";
-import PostCard from "../components/PostCard.astro";
-import {getPublishedPosts} from "../utils/posts";
-import type {CollectionEntry} from 'astro:content';
-import type {Page} from "astro";
+import HomeView from "../components/views/HomeView.astro";
+import {getDefaultLocale} from "../utils/i18n";
+import {getLocalizedPosts, type LocalizedPost} from "../utils/posts";
+import type {GetStaticPathsOptions, Page} from "astro";
 
-export async function getStaticPaths({paginate}) {
-    const posts = await getPublishedPosts()
-    return paginate(posts, {pageSize: siteConfig.pageSize})
+export async function getStaticPaths({paginate}: GetStaticPathsOptions) {
+    const locale = getDefaultLocale();
+    const posts = await getLocalizedPosts(locale);
+    return paginate(posts, {pageSize: siteConfig.pageSize});
 }
 
 interface Props {
-    page: Page<CollectionEntry<'posts'>>
+    page: Page<LocalizedPost>;
 }
 
-const {page} = Astro.props
+const {page} = Astro.props;
 ---
-<MainLayout>
-    <div class="grow">
-        <ul class="flex flex-col gap-4">
-            {
-                page.data.map((post) => (
-                    <PostCard post={post}/>
-                ))
-            }
-        </ul>
-        <Pagination class="mt-4 w-fit ml-auto" page={page}/>
-    </div>
-</MainLayout>
+<HomeView locale={getDefaultLocale()} page={page}/>

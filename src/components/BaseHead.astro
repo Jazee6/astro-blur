@@ -2,6 +2,13 @@
 import '../global.css';
 import {siteConfig} from "../config";
 import {serializeJsonLd} from "../utils";
+import {
+    getDefaultLocale,
+    getLocaleConfig,
+    isMultiLanguage,
+    localizePath,
+    type AlternateLink,
+} from "../utils/i18n";
 
 interface Props {
     title: string;
@@ -10,6 +17,8 @@ interface Props {
     ogType?: string;
     pubDate?: Date;
     lastModified?: string;
+    locale?: string;
+    alternates?: AlternateLink[];
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -21,20 +30,28 @@ const {
     ogType = 'website',
     pubDate,
     lastModified,
+    locale = getDefaultLocale(),
+    alternates = [],
 } = Astro.props;
+
+const localeConfig = getLocaleConfig(locale);
+const rssUrl = new URL(localizePath('/rss.xml', locale), Astro.site);
+const translationAlternates = isMultiLanguage() ? alternates.filter(a => a.isTranslation) : [];
+const defaultAlternate = translationAlternates.find(a => a.locale === getDefaultLocale());
 
 const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
         {
             '@type': 'WebSite',
-            name: siteConfig.title,
-            description: siteConfig.description,
-            url: siteConfig.site,
+            name: localeConfig.title,
+            description: localeConfig.description,
+            url: new URL(localizePath('/', locale), Astro.site).href,
+            inLanguage: localeConfig.lang,
         },
         {
             '@type': 'Person',
-            name: siteConfig.author,
+            name: localeConfig.author,
             url: siteConfig.site,
         },
     ],
@@ -50,7 +67,15 @@ const jsonLd = {
 <link rel="manifest" href="/manifest.json"/>
 <meta name="generator" content={Astro.generator}/>
 <link rel="sitemap" href="/sitemap-index.xml"/>
-<link rel="alternate" type="application/rss+xml" title={siteConfig.title} href={`${Astro.site}rss.xml`}/>
+<link rel="alternate" type="application/rss+xml" title={localeConfig.title} href={rssUrl}/>
+
+<!-- Multilingual hreflang alternates -->
+{translationAlternates.map((alt) => (
+    <link rel="alternate" hreflang={alt.lang} href={new URL(alt.href, Astro.site)}/>
+))}
+{defaultAlternate && (
+    <link rel="alternate" hreflang="x-default" href={new URL(defaultAlternate.href, Astro.site)}/>
+)}
 
 <!-- Preconnect for external resources -->
 {siteConfig.twikooUri && (
@@ -66,9 +91,9 @@ const jsonLd = {
 <!-- Primary Meta Tags -->
 <title>{title}</title>
 <meta name="title" content={title}/>
-<meta name="keywords" content={siteConfig.keywords}/>
+<meta name="keywords" content={localeConfig.keywords}/>
 <meta name="description" content={description}/>
-<meta name="author" content={siteConfig.author}/>
+<meta name="author" content={localeConfig.author}/>
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content={ogType}/>

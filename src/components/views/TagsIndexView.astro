@@ -1,0 +1,40 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import Badge from "../Badge.astro";
+import {getLocalizedPosts} from "../../utils/posts";
+import {getLocalizedTags} from "../../utils/tags";
+import {getTitle} from "../../utils";
+import {buildLocaleLinks, getMessages, localizePath} from "../../utils/i18n";
+
+interface Props {
+    locale: string;
+}
+
+const {locale} = Astro.props;
+const t = getMessages(locale);
+const posts = await getLocalizedPosts(locale);
+const tags = getLocalizedTags(posts);
+const alternates = buildLocaleLinks("/tags");
+---
+
+<MainLayout title={getTitle(t.tags, locale)} description={t.tagsDescription} locale={locale} alternates={alternates}>
+    <div class="grow flex flex-col gap-2">
+        <h1 class="text-2xl font-bold p-1">{t.tags}</h1>
+
+        <div class='base-card'>
+            {tags.length === 0 ? (
+                    <p class="text-secondary">{t.noTags}</p>
+            ) : (
+                    <div class="flex flex-wrap gap-2">
+                        {tags.map(tag => (
+                                <a href={localizePath(`/tags/${encodeURIComponent(tag.id)}`, locale)}>
+                                    <Badge icon="material-symbols:tag-rounded">
+                                        {tag.label} ({tag.count})
+                                    </Badge>
+                                </a>
+                        ))}
+                    </div>
+            )}
+        </div>
+    </div>
+</MainLayout>

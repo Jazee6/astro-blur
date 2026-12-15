@@ -5,7 +5,10 @@
     "url": "https://lab.vuiki.com/zh",
     "repo": "https://github.com/Jazee6/lab",
     "image": "/projects/lab.webp",
-    "description": "在你设备上运行的试验与小工具，包含图片处理、云剪贴板、文件直传与本机 AI"
+    "description": {
+      "zh": "在你设备上运行的试验与小工具，包含图片处理、云剪贴板、文件直传与本机 AI",
+      "en": "Local-first experiments and utilities running on your device, including image tools, cloud clipboard, direct file transfer, and on-device AI"
+    }
   },
   {
     "id": 5,
@@ -13,7 +16,10 @@
     "url": "https://bgmx.jaze.top",
     "repo": "https://github.com/Jazee6/bangumi-x",
     "image": "/projects/bangumi-x.webp",
-    "description": "基于 Bangumi 的追番应用，支持网页端和微信小程序"
+    "description": {
+      "zh": "基于 Bangumi 的追番应用，支持网页端和微信小程序",
+      "en": "An anime tracking app powered by Bangumi, available on the web and WeChat Mini Program"
+    }
   },
   {
     "id": 4,
@@ -21,7 +27,10 @@
     "url": "https://chat.vuiki.com",
     "repo": "https://github.com/Jazee6/web-chat",
     "image": "/projects/web-chat.webp",
-    "description": "可运行在 Cloudflare Workers 免费方案上的类 Telegram 聊天应用"
+    "description": {
+      "zh": "可运行在 Cloudflare Workers 免费方案上的类 Telegram 聊天应用",
+      "en": "A Telegram-style chat app that runs on the Cloudflare Workers free plan"
+    }
   },
   {
     "id": 3,
@@ -29,7 +38,10 @@
     "url": "https://account.vuiki.com",
     "repo": "https://github.com/Jazee6/easy-auth",
     "image": "/projects/easy-auth.webp",
-    "description": "基于 Better Auth 的自托管 OIDC 与单点登录服务"
+    "description": {
+      "zh": "基于 Better Auth 的自托管 OIDC 与单点登录服务",
+      "en": "A self-hosted OIDC and SSO service built on Better Auth"
+    }
   },
   {
     "id": 2,
@@ -37,7 +49,10 @@
     "url": "https://ai.vuiki.com",
     "repo": "https://github.com/Jazee6/cloudflare-ai-web",
     "image": "/projects/cloudflare-ai-web.webp",
-    "description": "支持一键部署的 Cloudflare AI 平台"
+    "description": {
+      "zh": "支持一键部署的 Cloudflare AI 平台",
+      "en": "A Cloudflare AI web platform with one-click deployment"
+    }
   },
   {
     "id": 1,
@@ -45,6 +60,9 @@
     "url": "https://vuiki.com",
     "repo": "https://github.com/Jazee6/astro-blur",
     "image": "/projects/astro-blur.webp",
-    "description": "基于 Astro 构建的静态博客主题"
+    "description": {
+      "zh": "基于 Astro 构建的静态博客主题",
+      "en": "A static blog theme built with Astro"
+    }
   }
 ]

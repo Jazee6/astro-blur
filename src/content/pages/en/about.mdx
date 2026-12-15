@@ -1,0 +1,18 @@
+---
+title: 'About'
+---
+import {Icon} from 'astro-icon/components'
+import {socialLinks} from '../../../config'
+import {resolveLocalizedText} from '../../../utils/i18n'
+
+<div className="flex self-center mt-2 gap-2">
+    {
+        socialLinks.map((link) => (
+            <a href={link.url} target="_blank" rel="noopener noreferrer" aria-label={resolveLocalizedText(link.label, 'en')}>
+                <Icon class="w-8 h-8 hover:text-secondary transition-colors" name={link.icon}/>
+            </a>
+        ))
+    }
+</div>
+
+Unless otherwise noted, all content on this site is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).

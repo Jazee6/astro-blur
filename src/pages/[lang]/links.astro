@@ -1,0 +1,18 @@
+---
+import LinksView from "../../components/views/LinksView.astro";
+import {getNonDefaultLocales} from "../../utils/i18n";
+
+export function getStaticPaths() {
+    return getNonDefaultLocales().map(locale => ({
+        params: {lang: locale},
+        props: {locale},
+    }));
+}
+
+interface Props {
+    locale: string;
+}
+
+const {locale} = Astro.props;
+---
+<LinksView locale={locale}/>

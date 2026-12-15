@@ -1,0 +1,42 @@
+---
+import TagPostsView from "../../../../components/views/TagPostsView.astro";
+import {siteConfig} from "../../../../config";
+import {getEnabledLocales, getNonDefaultLocales} from "../../../../utils/i18n";
+import {getPublishedPosts, resolveLocalizedPosts, type LocalizedPost} from "../../../../utils/posts";
+import {filterLocalizedPostsByTag, getLocalizedTags, type TagEntry} from "../../../../utils/tags";
+import type {GetStaticPathsOptions, Page} from "astro";
+
+export async function getStaticPaths({paginate}: GetStaticPathsOptions) {
+    const locales = getNonDefaultLocales();
+    if (locales.length === 0) return [];
+    const allPosts = await getPublishedPosts();
+    const enabledLocales = getEnabledLocales();
+    const postsByLocale = new Map(enabledLocales.map(loc => [loc, resolveLocalizedPosts(allPosts, loc)]));
+
+    return locales.flatMap(locale => {
+        const posts = postsByLocale.get(locale)!;
+        const tags = getLocalizedTags(posts);
+        return tags.flatMap(tag => {
+            const tagPosts = filterLocalizedPostsByTag(posts, tag.id);
+            const availableLocales = enabledLocales.filter(
+                loc => filterLocalizedPostsByTag(postsByLocale.get(loc)!, tag.id).length > 0,
+            );
+            return paginate(tagPosts, {
+                pageSize: siteConfig.pageSize,
+                params: {lang: locale, tag: tag.id},
+                props: {locale, tag, availableLocales},
+            });
+        });
+    });
+}
+
+interface Props {
+    locale: string;
+    page: Page<LocalizedPost>;
+    tag: TagEntry;
+    availableLocales: string[];
+}
+
+const {locale, page, tag, availableLocales} = Astro.props;
+---
+<TagPostsView locale={locale} page={page} tag={tag} availableLocales={availableLocales}/>

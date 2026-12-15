@@ -3,21 +3,33 @@
     "id": 1,
     "title": "z3475's Blog",
     "url": "https://z3475.work",
-    "description": "学习，思考，输出",
+    "description": {
+      "zh": "学习，思考，输出",
+      "en": "Learn, think, and share"
+    },
     "avatar": "https://z3475.work/rebirth/images/avatar.png"
   },
   {
     "id": 2,
-    "title": "NiceBowl的博客",
+    "title": {
+      "zh": "NiceBowl的博客",
+      "en": "NiceBowl's Blog"
+    },
     "url": "https://nicebowl.fun",
-    "description": "一个不稳定的精神世界。偶尔写些随想，杂谈，学习笔记。",
+    "description": {
+      "zh": "一个不稳定的精神世界。偶尔写些随想，杂谈，学习笔记。",
+      "en": "An unstable inner world — occasional thoughts, essays, and study notes."
+    },
     "avatar": "https://nicebowl.fun/favicon.ico"
   },
   {
     "id": 3,
     "title": "I Am I",
     "url": "https://5ime.cn",
-    "description": "永远相信美好的事情即将发生",
+    "description": {
+      "zh": "永远相信美好的事情即将发生",
+      "en": "Always believe that something wonderful is about to happen"
+    },
     "avatar": "https://cdn.jsdelivr.net/gh/5ime/img/avatar.jpg"
   }
 ]
