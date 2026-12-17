@@ -111,11 +111,13 @@ describe("i18n config helpers", () => {
 });
 
 describe("localizePath & parseContentId", () => {
-    test("默认语言无前缀，非默认语言加前缀，外部链接原样保留", () => {
+    test("默认语言无前缀，非默认语言加前缀，目录路由统一补尾斜杠，外部链接原样保留", () => {
         expect(localizePath("/", "en", multiLangConfig)).toBe("/");
-        expect(localizePath("/posts/hello", "en", multiLangConfig)).toBe("/posts/hello");
+        expect(localizePath("/posts/hello", "en", multiLangConfig)).toBe("/posts/hello/");
+        expect(localizePath("/posts/hello/", "en", multiLangConfig)).toBe("/posts/hello/");
+        expect(localizePath("/about#license", "en", multiLangConfig)).toBe("/about/#license");
         expect(localizePath("/", "zh", multiLangConfig)).toBe("/zh/");
-        expect(localizePath("/posts/hello", "zh", multiLangConfig)).toBe("/zh/posts/hello");
+        expect(localizePath("/posts/hello", "zh", multiLangConfig)).toBe("/zh/posts/hello/");
         expect(localizePath("/rss.xml", "zh", multiLangConfig)).toBe("/zh/rss.xml");
         expect(localizePath("https://example.com", "zh", multiLangConfig)).toBe("https://example.com");
     });
@@ -149,7 +151,7 @@ describe("resolveLocalizedText & matchBrowserLocale", () => {
     test("buildLocaleLinks 无译文时跳转目标语言首页且不标为译文", () => {
         const links = buildLocaleLinks("/posts/only-en", ["en"], multiLangConfig);
         expect(links).toEqual([
-            {locale: "en", lang: "en", label: "English", href: "/posts/only-en", isTranslation: true},
+            {locale: "en", lang: "en", label: "English", href: "/posts/only-en/", isTranslation: true},
             {locale: "zh", lang: "zh-CN", label: "中文", href: "/zh/", isTranslation: false},
             {locale: "ja", lang: "ja", label: "日本語", href: "/ja/", isTranslation: false},
         ]);

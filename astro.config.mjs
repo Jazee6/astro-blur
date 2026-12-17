@@ -5,6 +5,7 @@ import icon from "astro-icon";
 import {satteri} from '@astrojs/markdown-satteri';
 import {mdastModifiedTime} from "./src/utils/mdast-modified-time";
 import {hastImage} from "./src/utils/hast-image";
+import {hastTaskList} from "./src/utils/hast-task-list";
 import {hastMermaid} from "./src/utils/hast-mermaid";
 import {siteConfig} from "./src/config";
 
@@ -13,6 +14,7 @@ import tailwindcss from '@tailwindcss/vite';
 // https://astro.build/config
 export default defineConfig({
     site: siteConfig.site,
+    trailingSlash: 'always',
     integrations: [mdx(), sitemap(), icon()],
     markdown: {
         syntaxHighlight: {
@@ -21,13 +23,13 @@ export default defineConfig({
         },
         shikiConfig: {
             themes: {
-                light: 'github-light',
-                dark: 'github-dark'
+                light: 'github-light-high-contrast',
+                dark: 'github-dark-high-contrast'
             }
         },
         processor: satteri({
             mdastPlugins: [mdastModifiedTime],
-            hastPlugins: [hastImage, hastMermaid],
+            hastPlugins: [hastImage, hastTaskList, hastMermaid],
         }),
     },
     devToolbar: {

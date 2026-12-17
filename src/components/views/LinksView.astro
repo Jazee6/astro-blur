@@ -28,10 +28,19 @@ const alternates = buildLocaleLinks("/links");
     alternates={alternates}
 >
     <ul data-pagefind-body class="grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-4">
-        {data.map(({title, description, url, avatar}) => (
+        {data.map(({title, description, url, avatar}, index) => (
                 <li>
                     <a href={url} target="_blank" rel="noopener noreferrer" class="flex h-24 card p-2">
-                        <img src={avatar} alt={title} class="w-20 rounded-full shrink-0"/>
+                        <img
+                            src={avatar}
+                            alt={title}
+                            width="80"
+                            height="80"
+                            loading={index === 0 ? "eager" : "lazy"}
+                            fetchpriority={index === 0 ? "high" : undefined}
+                            decoding="async"
+                            class="w-20 h-20 object-cover rounded-full shrink-0"
+                        />
                         <div class="ml-4">
                             <h2 class="font-bold text-xl line-clamp-1">{title}</h2>
                             <p class="line-clamp-2">{description}</p>

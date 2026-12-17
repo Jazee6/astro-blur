@@ -20,6 +20,7 @@ const localeConfig = getLocaleConfig(locale);
                 <slot name="aside">
                     <div class="base-card flex flex-col">
                         <img src={siteConfig.avatar} alt={localeConfig.author}
+                             width="224" height="224" fetchpriority="high" decoding="async"
                              class="w-56 h-56 rounded-full dark:brightness-75"/>
                         <div class="text-center font-bold text-xl mt-4">
                             {localeConfig.author}

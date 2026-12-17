@@ -49,7 +49,7 @@ const alternates = buildLocaleLinks(
             class="mt-2 w-fit ml-auto"
             page={page}
             locale={locale}
-            getUrl={(p) => p === 1 ? tagUrl : `${tagUrl}/${p}`}
+            getUrl={(p) => p === 1 ? tagUrl : localizePath(`${canonicalTagPath}/${p}`, locale)}
         />
     </div>
 </MainLayout>
