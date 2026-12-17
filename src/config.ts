@@ -51,7 +51,6 @@ export const siteConfig: SiteConfig = {
     keywords: "Astro, blog, theme, Astro Blog Theme Blur",
     author: "Astro Blur",
     avatar: "/identity.svg",
-    ogImage: "/og-image.png",
     favicon: "/identity.svg",
     site: "https://example.com",
 
@@ -105,7 +104,7 @@ export interface SiteConfig {
     author: string
     authorBio?: string
     avatar: string
-    /** 默认社交分享卡片图（推荐 PNG/JPEG/WebP，如 1200x630，避免使用 SVG） */
+    /** 可选：覆写全站默认社交分享卡片图；省略时在构建期自动生成 /og.png */
     ogImage?: string
     favicon: string
     site: string

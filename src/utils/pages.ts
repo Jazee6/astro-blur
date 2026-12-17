@@ -15,6 +15,8 @@ const RESERVED_SEGMENTS = new Set([
     "tags",
     "links",
     "projects",
+    "og",
+    "og.png",
     "rss.xml",
     "robots.txt",
     "llms.txt",

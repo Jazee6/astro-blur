@@ -41,13 +41,16 @@ describe("SEO utilities", () => {
         ])).toEqual(["https://github.com/example"]);
     });
 
-    test("isRasterImagePath 与 resolveSocialImage 优先选择非 SVG 社交图", () => {
-        expect(isRasterImagePath("/og-image.png")).toBe(true);
+    test("isRasterImagePath 与 resolveSocialImage 优先页面图，其次配置项，最后自动回退 /og.png", () => {
+        expect(isRasterImagePath("/og.png")).toBe(true);
         expect(isRasterImagePath("/identity.svg")).toBe(false);
-        expect(resolveSocialImage("/cover.webp", {ogImage: "/og.png", avatar: "/a.svg"})).toBe("/cover.webp");
-        expect(resolveSocialImage(undefined, {ogImage: "/og.png", avatar: "/a.svg"})).toBe("/og.png");
-        expect(resolveSocialImage(undefined, {avatar: "/a.svg"})).toBeUndefined();
-        expect(resolveSocialImage(undefined, {avatar: "/avatar.png"})).toBe("/avatar.png");
+        expect(resolveSocialImage("/cover.webp", "en", {ogImage: "/custom.png", language: "en"})).toBe("/cover.webp");
+        expect(resolveSocialImage(undefined, "en", {ogImage: "/custom.png", language: "en"})).toBe("/custom.png");
+        expect(resolveSocialImage(undefined, "en", {language: "en"})).toBe("/og.png");
+        expect(resolveSocialImage(undefined, "zh", {
+            language: "en",
+            locales: {en: {label: "English"}, zh: {label: "中文"}},
+        })).toBe("/zh/og.png");
     });
 
     test("isSameDay 按日期判断发布与更新是否为同一天", () => {

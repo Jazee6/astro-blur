@@ -98,16 +98,23 @@ export function isRasterImagePath(path: string | undefined): boolean {
 }
 
 /**
- * 解析页面默认社交分享卡片图（优先页面指定 -> siteConfig.ogImage -> 非 SVG 头像）
+ * 解析页面默认社交分享卡片图（优先页面指定 -> siteConfig.ogImage -> 自动生成的 /og.png）
  */
 export function resolveSocialImage(
     pageImage: string | undefined,
-    config: Pick<SiteConfig, "ogImage" | "avatar"> = siteConfig,
-): string | undefined {
+    locale: string = siteConfig.language,
+    config: Pick<SiteConfig, "ogImage" | "language" | "locales"> = siteConfig,
+): string {
     if (pageImage) return pageImage;
     if (config.ogImage) return config.ogImage;
-    if (isRasterImagePath(config.avatar)) return config.avatar;
-    return undefined;
+    return localizePath("/og.png", locale, {
+        language: config.language,
+        title: "",
+        description: "",
+        keywords: "",
+        author: "",
+        locales: config.locales,
+    });
 }
 
 /**

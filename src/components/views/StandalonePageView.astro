@@ -13,8 +13,8 @@ import {
 import {
     buildBreadcrumbNode,
     buildWebPageNode,
-    resolveSocialImage,
 } from "../../utils/seo";
+import {getPageOgPath} from "../../utils/og";
 import FallbackNotice from "../FallbackNotice.astro";
 import ImageZoom from "../ImageZoom.astro";
 
@@ -70,7 +70,7 @@ const jsonLdNodes = [
 <PageLayout
     title={getTitle(data.title, locale)}
     description={description}
-    image={resolveSocialImage(data.image)}
+    image={data.image ?? getPageOgPath(canonicalId, locale)}
     imageAlt={data.imageAlt ?? data.title}
     comments={data.comments}
     commentPath={canonicalPagePath}

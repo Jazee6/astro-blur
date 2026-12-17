@@ -42,7 +42,7 @@ const localeConfig = getLocaleConfig(locale);
 const {
     title = localeConfig.title,
     description = localeConfig.description,
-    image = resolveSocialImage(undefined),
+    image = resolveSocialImage(undefined, locale),
     imageAlt,
     ogType,
     pubDate,
