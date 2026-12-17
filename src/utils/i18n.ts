@@ -174,9 +174,21 @@ export function contentLang(
     return articleLang.toLowerCase() !== currentLang.toLowerCase() ? articleLang : undefined;
 }
 
+function ensureDirectoryTrailingSlash(path: string): string {
+    const suffixIndex = path.search(/[?#]/);
+    const pathname = suffixIndex === -1 ? path : path.slice(0, suffixIndex);
+    const suffix = suffixIndex === -1 ? "" : path.slice(suffixIndex);
+    if (pathname.endsWith("/")) return path;
+    const lastSegment = pathname.slice(pathname.lastIndexOf("/") + 1);
+    // 带扩展名的文件端点（如 /rss.xml、/robots.txt）不补尾斜杠
+    if (lastSegment.includes(".")) return path;
+    return `${pathname}/${suffix}`;
+}
+
 /**
  * 将规范路径（如 `/`、`/posts/hello`、`/rss.xml`）转换为指定语言的完整路径；
- * 默认语言不加前缀，非默认语言加 `/<locale>` 前缀。外部链接原样返回。
+ * 默认语言不加前缀，非默认语言加 `/<locale>` 前缀，目录路由统一补齐尾斜杠以匹配静态托管并避免重定向。
+ * 外部链接原样返回。
  */
 export function localizePath(
     canonicalPath: string,
@@ -186,7 +198,9 @@ export function localizePath(
     if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(canonicalPath) || canonicalPath.startsWith("//")) {
         return canonicalPath;
     }
-    const normalized = canonicalPath.startsWith("/") ? canonicalPath : `/${canonicalPath}`;
+    const normalized = ensureDirectoryTrailingSlash(
+        canonicalPath.startsWith("/") ? canonicalPath : `/${canonicalPath}`,
+    );
     if (locale === config.language) {
         return normalized;
     }

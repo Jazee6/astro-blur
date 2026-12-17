@@ -3,6 +3,7 @@ import PageLayout from "../../layouts/PageLayout.astro";
 import {getTitle} from "../../utils";
 import {getCollection} from "astro:content";
 import {buildLocaleLinks, getMessages, resolveLocalizedText} from "../../utils/i18n";
+import {getPublicImageDimensions} from "../../utils/image-size";
 import {Icon} from 'astro-icon/components'
 
 interface Props {
@@ -28,8 +29,9 @@ const alternates = buildLocaleLinks("/projects");
     alternates={alternates}
 >
     <ul data-pagefind-body class="grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-4">
-        {data.map(({title, url, repo, description, image}) => {
+        {data.map(({title, url, repo, description, image}, index) => {
             const primaryUrl = url ?? repo!;
+            const imageDims = image ? getPublicImageDimensions(image) : undefined;
             return (
                 <li>
                     <article class="card relative flex flex-col overflow-hidden h-full">
@@ -38,7 +40,10 @@ const alternates = buildLocaleLinks("/projects");
                                 <img
                                     src={image}
                                     alt={title}
-                                    loading="lazy"
+                                    width={imageDims?.width ?? 1280}
+                                    height={imageDims?.height ?? 720}
+                                    loading={index === 0 ? "eager" : "lazy"}
+                                    fetchpriority={index === 0 ? "high" : undefined}
                                     decoding="async"
                                     class="w-full h-full object-cover object-top dark:brightness-90"
                                 />
