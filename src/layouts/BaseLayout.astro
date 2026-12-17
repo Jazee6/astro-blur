@@ -2,7 +2,6 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import {siteConfig} from "../config";
 import Search from "../components/Search.astro";
 import ThemeScript from "../components/ThemeScript.astro";
 import LocaleRedirectScript from "../components/LocaleRedirectScript.astro";
@@ -13,16 +12,26 @@ import {
     isMultiLanguage,
     type AlternateLink,
 } from "../utils/i18n";
+import {resolveSocialImage, type JsonLdNode} from "../utils/seo";
 
 interface Props {
     title?: string;
     description?: string;
     image?: string;
+    imageAlt?: string;
     ogType?: string;
     pubDate?: Date;
     lastModified?: string;
+    tags?: string[];
     locale?: string;
     alternates?: AlternateLink[];
+    canonical?: string;
+    disableCanonical?: boolean;
+    robots?: string;
+    prevUrl?: string;
+    nextUrl?: string;
+    markdownUrl?: string;
+    jsonLdNodes?: JsonLdNode[];
     /** 仅多语言站点的默认语言根路径首页（/）传入 true，用于首访按浏览器语言自动跳转 */
     enableAutoRedirect?: boolean;
 }
@@ -31,13 +40,22 @@ const locale = Astro.props.locale ?? getDefaultLocale();
 const localeConfig = getLocaleConfig(locale);
 
 const {
-    title = `${localeConfig.title} - ${localeConfig.description}`,
+    title = localeConfig.title,
     description = localeConfig.description,
-    image = siteConfig.avatar,
+    image = resolveSocialImage(undefined),
+    imageAlt,
     ogType,
     pubDate,
     lastModified,
+    tags,
     alternates = buildLocaleLinks('/'),
+    canonical,
+    disableCanonical,
+    robots,
+    prevUrl,
+    nextUrl,
+    markdownUrl,
+    jsonLdNodes,
     enableAutoRedirect = false,
 } = Astro.props;
 ---
@@ -49,11 +67,20 @@ const {
         title={title}
         description={description}
         image={image}
+        imageAlt={imageAlt}
         ogType={ogType}
         pubDate={pubDate}
         lastModified={lastModified}
+        tags={tags}
         locale={locale}
         alternates={alternates}
+        canonical={canonical}
+        disableCanonical={disableCanonical}
+        robots={robots}
+        prevUrl={prevUrl}
+        nextUrl={nextUrl}
+        markdownUrl={markdownUrl}
+        jsonLdNodes={jsonLdNodes}
     >
         <slot name="head"/>
     </BaseHead>

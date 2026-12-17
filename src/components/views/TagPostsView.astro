@@ -3,7 +3,8 @@ import MainLayout from "../../layouts/MainLayout.astro";
 import PostCard from "../PostCard.astro";
 import Pagination from "../Pagination.astro";
 import {getTitle} from "../../utils";
-import {buildLocaleLinks, getMessages, localizePath} from "../../utils/i18n";
+import {buildLocaleLinks, getLocaleConfig, getMessages, localizePath} from "../../utils/i18n";
+import {buildBreadcrumbNode, buildWebPageNode} from "../../utils/seo";
 import type {LocalizedPost} from "../../utils/posts";
 import type {TagEntry} from "../../utils/tags";
 import type {Page} from "astro";
@@ -16,20 +17,54 @@ interface Props {
 }
 
 const {locale, page, tag, availableLocales} = Astro.props;
+const localeConfig = getLocaleConfig(locale);
 const t = getMessages(locale);
+const isFirstPage = page.currentPage === 1;
 const canonicalTagPath = `/tags/${encodeURIComponent(tag.id)}`;
 const tagUrl = localizePath(canonicalTagPath, locale);
 const alternates = buildLocaleLinks(
     canonicalTagPath,
-    page.currentPage === 1 ? availableLocales : [locale],
+    isFirstPage ? availableLocales : [locale],
+    undefined,
+    isFirstPage ? availableLocales : [],
 );
+
+const title = isFirstPage
+    ? getTitle(t.tagTitle(tag.label), locale)
+    : getTitle(`${t.tagTitle(tag.label)} (${t.pageTitle(page.currentPage)})`, locale);
+const description = t.tagDescription(tag.label);
+const currentPagePath = isFirstPage
+    ? tagUrl
+    : localizePath(`${canonicalTagPath}/${page.currentPage}`, locale);
+const currentPageUrl = new URL(currentPagePath, Astro.site).href;
+const homeUrl = new URL(localizePath("/", locale), Astro.site).href;
+const tagsIndexUrl = new URL(localizePath("/tags", locale), Astro.site).href;
+
+const jsonLdNodes = [
+    buildWebPageNode({
+        type: "CollectionPage",
+        url: currentPageUrl,
+        name: title,
+        description,
+        inLanguage: localeConfig.lang,
+        site: Astro.site,
+    }),
+    buildBreadcrumbNode([
+        {name: t.home, url: homeUrl},
+        {name: t.tags, url: tagsIndexUrl},
+        {name: `#${tag.label}`, url: new URL(tagUrl, Astro.site).href},
+    ]),
+];
 ---
 
 <MainLayout
-    title={getTitle(t.tagTitle(tag.label), locale)}
-    description={t.tagDescription(tag.label)}
+    title={title}
+    description={description}
     locale={locale}
     alternates={alternates}
+    prevUrl={page.url.prev}
+    nextUrl={page.url.next}
+    jsonLdNodes={jsonLdNodes}
 >
     <div class="grow flex flex-col gap-2">
         <div class='flex justify-between items-baseline p-1'>

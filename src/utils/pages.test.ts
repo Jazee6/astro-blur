@@ -13,6 +13,9 @@ describe("getReservedPathConflict", () => {
         expect(getReservedPathConflict("tags/custom")).not.toBeNull();
         expect(getReservedPathConflict("Posts")).not.toBeNull();
         expect(getReservedPathConflict("rss.xml")).not.toBeNull();
+        expect(getReservedPathConflict("llms.txt")).not.toBeNull();
+        expect(getReservedPathConflict("llms-full.txt")).not.toBeNull();
+        expect(getReservedPathConflict("manifest.json")).not.toBeNull();
     });
 
     test("纯数字首段与首页分页冲突", () => {

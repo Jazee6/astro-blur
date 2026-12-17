@@ -3,7 +3,18 @@ import PageLayout from "../../layouts/PageLayout.astro";
 import {render} from 'astro:content';
 import type {CollectionEntry} from 'astro:content';
 import {getTitle} from "../../utils";
-import {buildLocaleLinks, contentLang, getLocaleConfig} from "../../utils/i18n";
+import {
+    buildLocaleLinks,
+    contentLang,
+    getLocaleConfig,
+    getMessages,
+    localizePath,
+} from "../../utils/i18n";
+import {
+    buildBreadcrumbNode,
+    buildWebPageNode,
+    resolveSocialImage,
+} from "../../utils/seo";
 import FallbackNotice from "../FallbackNotice.astro";
 import ImageZoom from "../ImageZoom.astro";
 
@@ -17,24 +28,57 @@ interface Props {
         articleLang: string;
     };
     availableLocales: string[];
+    translationLocales?: string[];
 }
 
-const {page, availableLocales} = Astro.props;
-const {entry, locale, canonicalId, isFallback, articleLang} = page;
+const {page, availableLocales, translationLocales = availableLocales} = Astro.props;
+const {entry, locale, canonicalId, sourceLocale, isFallback, articleLang} = page;
 const {data} = entry;
 const {Content} = await render(entry);
 const localeConfig = getLocaleConfig(locale);
+const t = getMessages(locale);
 const lang = contentLang(articleLang, localeConfig.lang);
 const canonicalPagePath = `/${canonicalId}`;
-const alternates = buildLocaleLinks(canonicalPagePath, availableLocales);
+const alternates = buildLocaleLinks(
+    canonicalPagePath,
+    availableLocales,
+    undefined,
+    isFallback ? [] : translationLocales,
+);
+
+const canonical = isFallback ? localizePath(canonicalPagePath, sourceLocale) : undefined;
+const robots = isFallback ? "noindex, follow" : undefined;
+const pageUrl = new URL(canonical ?? localizePath(canonicalPagePath, locale), Astro.site).href;
+const homeUrl = new URL(localizePath("/", locale), Astro.site).href;
+const description = data.description ?? data.title;
+
+const jsonLdNodes = [
+    buildWebPageNode({
+        type: canonicalId === "about" ? "AboutPage" : "WebPage",
+        url: pageUrl,
+        name: data.title,
+        description,
+        inLanguage: articleLang,
+        site: Astro.site,
+    }),
+    buildBreadcrumbNode([
+        {name: t.home, url: homeUrl},
+        {name: data.title, url: pageUrl},
+    ]),
+];
 ---
 <PageLayout
     title={getTitle(data.title, locale)}
-    description={data.description ?? data.title}
+    description={description}
+    image={resolveSocialImage(data.image)}
+    imageAlt={data.imageAlt ?? data.title}
     comments={data.comments}
     commentPath={canonicalPagePath}
     locale={locale}
     alternates={alternates}
+    canonical={canonical}
+    robots={robots}
+    jsonLdNodes={jsonLdNodes}
 >
     <article class="base-card article" data-pagefind-body data-pagefind-meta={lang && `lang:${lang}`}>
         {isFallback && <FallbackNotice locale={locale}/>}

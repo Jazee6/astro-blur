@@ -12,8 +12,36 @@ export interface LocaleConfig {
     description?: string
     keywords?: string
     author?: string
+    authorBio?: string
     /** 可选的界面文案覆写或自定义语言包 */
     messages?: Partial<Messages>
+}
+
+export interface RobotsConfig {
+    /** 额外禁止抓取的路径（默认已包含 /pagefind/） */
+    disallow?: string[]
+    /** 针对 AI 爬虫的策略配置 */
+    aiCrawlers?: {
+        /** 是否拦截常见大模型训练爬虫（GPTBot、ClaudeBot、CCBot、Google-Extended 等），默认 false */
+        blockTraining?: boolean
+        /** 是否显式放行 AI 搜索引用爬虫（OAI-SearchBot、PerplexityBot、Claude-SearchBot 等），默认 true */
+        allowSearch?: boolean
+    }
+}
+
+export interface ManifestConfig {
+    shortName?: string
+    backgroundColor?: string
+    themeColor?: string
+    icons?: {
+        src: string
+        sizes: string
+        type: string
+    }[]
+    relatedApplications?: {
+        platform: string
+        url: string
+    }[]
 }
 
 export const siteConfig: SiteConfig = {
@@ -23,6 +51,7 @@ export const siteConfig: SiteConfig = {
     keywords: "Jazee, Vuiki, 博客, 个人博客, Astro, Astro Blog Theme Blur",
     author: "Jazee",
     avatar: "/avatar.avif",
+    ogImage: "/og-image.png",
     favicon: "/favicon.svg",
     site: "https://vuiki.com",
 
@@ -41,6 +70,22 @@ export const siteConfig: SiteConfig = {
         },
     },
     fallbackToDefaultLocale: false,
+    manifest: {
+        shortName: "Jazee's Blog",
+        icons: [
+            {
+                src: "/pwa.webp",
+                sizes: "256x256",
+                type: "image/webp",
+            },
+        ],
+        relatedApplications: [
+            {
+                platform: "web",
+                url: "https://vuiki.com",
+            },
+        ],
+    },
 }
 
 export const navBarConfig: NavBarConfig = {
@@ -92,7 +137,10 @@ export interface SiteConfig {
     description: string
     keywords: string
     author: string
+    authorBio?: string
     avatar: string
+    /** 默认社交分享卡片图（推荐 PNG/JPEG/WebP，如 1200x630，避免使用 SVG） */
+    ogImage?: string
     favicon: string
     site: string
 
@@ -101,6 +149,8 @@ export interface SiteConfig {
 
     locales?: Record<string, LocaleConfig>
     fallbackToDefaultLocale?: boolean
+    robots?: RobotsConfig
+    manifest?: ManifestConfig
 }
 
 export interface NavBarConfig {

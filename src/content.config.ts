@@ -28,6 +28,8 @@ export const postSchema = z.object({
     pinned: z.boolean().optional().default(false),
     tags: z.array(tagSchema).optional().default([]),
     lang: langSchema,
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
 })
 
 const posts = defineCollection({
@@ -40,6 +42,8 @@ export const pageSchema = z.object({
     description: z.string().optional(),
     comments: z.boolean().optional().default(false),
     lang: langSchema,
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
 })
 
 const pages = defineCollection({

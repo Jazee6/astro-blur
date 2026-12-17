@@ -23,6 +23,7 @@ const en = {
     links: "Links",
     linksDescription: "Friend links",
     projects: "Projects",
+    projectsDescription: "Projects and open-source works",
     projectRepo: "Repository",
     tags: "Tags",
     tagsDescription: "All tags",
@@ -30,6 +31,15 @@ const en = {
     allTags: "← All Tags",
     tagTitle: (tag: string) => `Tag: ${tag}`,
     tagDescription: (tag: string) => `Posts tagged with "${tag}"`,
+    pageTitle: (page: number) => `Page ${page}`,
+    publishedOn: "Published",
+    updatedOn: "Updated",
+    relatedPosts: "Related Posts",
+    mainNav: "Main navigation",
+    postNav: "Post navigation",
+    pagination: "Pagination",
+    home: "Home",
+    rssFeed: "RSS Feed",
     fallbackNotice: (defaultLabel: string) => `Not yet translated into this language. Showing the ${defaultLabel} version.`,
 };
 
@@ -57,6 +67,7 @@ const zh: Messages = {
     links: "友链",
     linksDescription: "友情链接",
     projects: "项目",
+    projectsDescription: "项目与开源作品",
     projectRepo: "源码仓库",
     tags: "标签",
     tagsDescription: "全部标签",
@@ -64,6 +75,15 @@ const zh: Messages = {
     allTags: "← 全部标签",
     tagTitle: (tag: string) => `标签：${tag}`,
     tagDescription: (tag: string) => `标签为「${tag}」的文章`,
+    pageTitle: (page: number) => `第 ${page} 页`,
+    publishedOn: "发布于",
+    updatedOn: "更新于",
+    relatedPosts: "相关文章",
+    mainNav: "主导航",
+    postNav: "文章导航",
+    pagination: "分页导航",
+    home: "首页",
+    rssFeed: "RSS 订阅",
     fallbackNotice: (defaultLabel: string) => `当前语言暂无译文，正在显示${defaultLabel}版本。`,
 };
 
@@ -71,7 +91,7 @@ const builtinMessages: Record<string, Messages> = {en, zh};
 
 export type I18nConfig = Pick<
     SiteConfig,
-    "language" | "title" | "description" | "keywords" | "author" | "locales" | "fallbackToDefaultLocale"
+    "language" | "title" | "description" | "keywords" | "author" | "authorBio" | "locales" | "fallbackToDefaultLocale"
 >;
 
 export interface ResolvedLocale {
@@ -82,6 +102,7 @@ export interface ResolvedLocale {
     description: string;
     keywords: string;
     author: string;
+    authorBio?: string;
 }
 
 /**
@@ -136,6 +157,7 @@ export function getLocaleConfig(locale: string, config: I18nConfig = siteConfig)
         description: overrides?.description ?? config.description,
         keywords: overrides?.keywords ?? config.keywords,
         author: overrides?.author ?? config.author,
+        authorBio: overrides?.authorBio ?? config.authorBio,
     };
 }
 
@@ -304,23 +326,27 @@ export interface AlternateLink {
 /**
  * 为语言切换器与 hreflang 生成各启用语言的跳转链接。
  * - availableLocales 缺省表示所有语言均有对应页面（如首页、标签页、友链、项目）；
- * - 若目标语言不在 availableLocales 中，切换链接指向目标语言首页，且不输出 hreflang。
+ * - 若目标语言不在 availableLocales 中，切换链接指向目标语言首页，且不输出 hreflang；
+ * - 可选传入 translationLocales 区分「真实译文」与「回退页 / 非首页分页」，只有真实译文才输出 hreflang。
  */
 export function buildLocaleLinks(
     canonicalPath: string,
     availableLocales?: readonly string[],
     config: I18nConfig = siteConfig,
+    translationLocales?: readonly string[],
 ): AlternateLink[] {
     const enabled = getEnabledLocales(config);
     const availableSet = availableLocales ? new Set(availableLocales) : null;
+    const translationSet = translationLocales ? new Set(translationLocales) : null;
     return enabled.map((locale) => {
         const localeConfig = getLocaleConfig(locale, config);
-        const isTranslation = availableSet === null || availableSet.has(locale);
+        const isAvailable = availableSet === null || availableSet.has(locale);
+        const isTranslation = translationSet !== null ? translationSet.has(locale) : isAvailable;
         return {
             locale,
             lang: localeConfig.lang,
             label: localeConfig.label,
-            href: localizePath(isTranslation ? canonicalPath : "/", locale, config),
+            href: localizePath(isAvailable ? canonicalPath : "/", locale, config),
             isTranslation,
         };
     });
@@ -411,6 +437,24 @@ export function getLocalizedTimeline<T extends {canonicalId: string; entry: {dat
     return [...posts].sort((a, b) =>
         a.entry.data.pubDate.valueOf() - b.entry.data.pubDate.valueOf()
         || a.canonicalId.localeCompare(b.canonicalId));
+}
+
+/**
+ * 返回指定规范文章在站点启用的哪些语言下存在真实译文（不含内容回退副本，用于 hreflang 互链）
+ */
+export function getPostTranslationLocales<T extends {id: string}>(
+    posts: T[],
+    canonicalId: string,
+    config: I18nConfig = siteConfig,
+): string[] {
+    const present = new Set<string>();
+    for (const entry of posts) {
+        const parsed = parseContentId(entry.id, config);
+        if (parsed.canonicalId === canonicalId) {
+            present.add(parsed.locale);
+        }
+    }
+    return getEnabledLocales(config).filter(locale => present.has(locale));
 }
 
 /**

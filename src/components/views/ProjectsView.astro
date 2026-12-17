@@ -2,8 +2,15 @@
 import PageLayout from "../../layouts/PageLayout.astro";
 import {getTitle} from "../../utils";
 import {getCollection} from "astro:content";
-import {buildLocaleLinks, getMessages, resolveLocalizedText} from "../../utils/i18n";
+import {
+    buildLocaleLinks,
+    getLocaleConfig,
+    getMessages,
+    localizePath,
+    resolveLocalizedText,
+} from "../../utils/i18n";
 import {getPublicImageDimensions} from "../../utils/image-size";
+import {buildBreadcrumbNode, buildProjectsNodes} from "../../utils/seo";
 import {Icon} from 'astro-icon/components'
 
 interface Props {
@@ -11,6 +18,7 @@ interface Props {
 }
 
 const {locale} = Astro.props;
+const localeConfig = getLocaleConfig(locale);
 const t = getMessages(locale);
 const projects = await getCollection("projects");
 const data = projects
@@ -21,13 +29,32 @@ const data = projects
         description: resolveLocalizedText(data.description, locale),
     }));
 const alternates = buildLocaleLinks("/projects");
+const pageUrl = new URL(localizePath("/projects", locale), Astro.site).href;
+const homeUrl = new URL(localizePath("/", locale), Astro.site).href;
+
+const jsonLdNodes = [
+    ...buildProjectsNodes({
+        url: pageUrl,
+        name: t.projects,
+        description: t.projectsDescription,
+        inLanguage: localeConfig.lang,
+        projects: data,
+        site: Astro.site,
+    }),
+    buildBreadcrumbNode([
+        {name: t.home, url: homeUrl},
+        {name: t.projects, url: pageUrl},
+    ]),
+];
 ---
 <PageLayout
     title={getTitle(t.projects, locale)}
-    description={t.projects}
+    description={t.projectsDescription}
     locale={locale}
     alternates={alternates}
+    jsonLdNodes={jsonLdNodes}
 >
+    <h1 class="sr-only">{t.projects}</h1>
     <ul data-pagefind-body class="grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-4">
         {data.map(({title, url, repo, description, image}, index) => {
             const primaryUrl = url ?? repo!;

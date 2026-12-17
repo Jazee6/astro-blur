@@ -11,7 +11,10 @@ const localeHomeUrls = Object.fromEntries(
 ---
 <script is:inline define:vars={{defaultLocale, enabledLocales, localeHomeUrls}}>
     try {
-        if (!localStorage.getItem("locale")) {
+        const ua = navigator.userAgent || "";
+        const isBot = Boolean(navigator.webdriver)
+            || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|bingpreview|lighthouse|pagespeed|headless|prerender|gptbot|oai-searchbot|claudebot|perplexitybot|applebot|yandex|baiduspider|duckduckbot|sogou|bytespider|petalbot/i.test(ua);
+        if (!isBot && !localStorage.getItem("locale")) {
             const langs = (navigator.languages && navigator.languages.length > 0)
                 ? navigator.languages
                 : (navigator.language ? [navigator.language] : []);

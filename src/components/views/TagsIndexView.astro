@@ -4,20 +4,45 @@ import Badge from "../Badge.astro";
 import {getLocalizedPosts} from "../../utils/posts";
 import {getLocalizedTags} from "../../utils/tags";
 import {getTitle} from "../../utils";
-import {buildLocaleLinks, getMessages, localizePath} from "../../utils/i18n";
+import {buildLocaleLinks, getLocaleConfig, getMessages, localizePath} from "../../utils/i18n";
+import {buildBreadcrumbNode, buildWebPageNode} from "../../utils/seo";
 
 interface Props {
     locale: string;
 }
 
 const {locale} = Astro.props;
+const localeConfig = getLocaleConfig(locale);
 const t = getMessages(locale);
 const posts = await getLocalizedPosts(locale);
 const tags = getLocalizedTags(posts);
 const alternates = buildLocaleLinks("/tags");
+const pageUrl = new URL(localizePath("/tags", locale), Astro.site).href;
+const homeUrl = new URL(localizePath("/", locale), Astro.site).href;
+
+const jsonLdNodes = [
+    buildWebPageNode({
+        type: "CollectionPage",
+        url: pageUrl,
+        name: t.tags,
+        description: t.tagsDescription,
+        inLanguage: localeConfig.lang,
+        site: Astro.site,
+    }),
+    buildBreadcrumbNode([
+        {name: t.home, url: homeUrl},
+        {name: t.tags, url: pageUrl},
+    ]),
+];
 ---
 
-<MainLayout title={getTitle(t.tags, locale)} description={t.tagsDescription} locale={locale} alternates={alternates}>
+<MainLayout
+    title={getTitle(t.tags, locale)}
+    description={t.tagsDescription}
+    locale={locale}
+    alternates={alternates}
+    jsonLdNodes={jsonLdNodes}
+>
     <div class="grow flex flex-col gap-2">
         <h1 class="text-2xl font-bold p-1">{t.tags}</h1>
 

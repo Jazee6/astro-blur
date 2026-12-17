@@ -101,7 +101,7 @@ export async function renderMermaidDiagram(source: string, prefix: string): Prom
     return [
         '<div class="mermaid-diagram">',
         `  <div class="mermaid-diagram__theme mermaid-diagram__theme--light" style="--mermaid-width: ${light.width}px">${light.svg}</div>`,
-        `  <div class="mermaid-diagram__theme mermaid-diagram__theme--dark" style="--mermaid-width: ${dark.width}px">${dark.svg}</div>`,
+        `  <div class="mermaid-diagram__theme mermaid-diagram__theme--dark" aria-hidden="true" data-pagefind-ignore style="--mermaid-width: ${dark.width}px">${dark.svg}</div>`,
         "</div>",
     ].join("\n");
 }

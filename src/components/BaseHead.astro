@@ -9,51 +9,77 @@ import {
     localizePath,
     type AlternateLink,
 } from "../utils/i18n";
+import {
+    buildBaseJsonLdNodes,
+    mergeKeywords,
+    resolveSiteUrl,
+    toOgLocale,
+    type JsonLdNode,
+} from "../utils/seo";
 
 interface Props {
     title: string;
     description: string;
-    image: string;
+    image?: string;
+    imageAlt?: string;
     ogType?: string;
     pubDate?: Date;
     lastModified?: string;
+    tags?: string[];
     locale?: string;
     alternates?: AlternateLink[];
+    canonical?: string;
+    disableCanonical?: boolean;
+    robots?: string;
+    prevUrl?: string;
+    nextUrl?: string;
+    markdownUrl?: string;
+    jsonLdNodes?: JsonLdNode[];
 }
-
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 const {
     title,
     description,
     image,
+    imageAlt,
     ogType = 'website',
     pubDate,
     lastModified,
+    tags = [],
     locale = getDefaultLocale(),
     alternates = [],
+    canonical,
+    disableCanonical = false,
+    robots,
+    prevUrl,
+    nextUrl,
+    markdownUrl,
+    jsonLdNodes = [],
 } = Astro.props;
 
+const site = Astro.site ?? new URL(siteConfig.site);
+const pageURL = new URL(Astro.url.pathname, site);
+const canonicalURL = disableCanonical ? undefined : new URL(canonical ?? Astro.url.pathname, site);
+const socialURL = (canonicalURL ?? pageURL).href;
+const resolvedImage = image ? resolveSiteUrl(image, site) : undefined;
+const resolvedImageAlt = imageAlt ?? title;
+
 const localeConfig = getLocaleConfig(locale);
-const rssUrl = new URL(localizePath('/rss.xml', locale), Astro.site);
+const rssUrl = new URL(localizePath('/rss.xml', locale), site);
 const translationAlternates = isMultiLanguage() ? alternates.filter(a => a.isTranslation) : [];
 const defaultAlternate = translationAlternates.find(a => a.locale === getDefaultLocale());
+const ogLocale = toOgLocale(localeConfig.lang);
+const ogAlternateLocales = translationAlternates
+    .filter(a => a.locale !== locale)
+    .map(a => toOgLocale(a.lang));
+const mergedKeywords = mergeKeywords(tags, localeConfig.keywords);
+const twitterCard = resolvedImage ? 'summary_large_image' : 'summary';
 
 const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
-        {
-            '@type': 'WebSite',
-            name: localeConfig.title,
-            description: localeConfig.description,
-            url: new URL(localizePath('/', locale), Astro.site).href,
-            inLanguage: localeConfig.lang,
-        },
-        {
-            '@type': 'Person',
-            name: localeConfig.author,
-            url: siteConfig.site,
-        },
+        ...buildBaseJsonLdNodes(locale, site),
+        ...jsonLdNodes,
     ],
 };
 ---
@@ -63,18 +89,24 @@ const jsonLd = {
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <!-- Temporary Baidu site verification -->
 <meta name="baidu-site-verification" content="codeva-W0ULc8xYEM" />
+{robots && <meta name="robots" content={robots}/>}
 <link rel="icon" type="image/svg+xml" href={siteConfig.favicon}/>
 <link rel="manifest" href="/manifest.json"/>
 <meta name="generator" content={Astro.generator}/>
 <link rel="sitemap" href="/sitemap-index.xml"/>
 <link rel="alternate" type="application/rss+xml" title={localeConfig.title} href={rssUrl}/>
+{markdownUrl && <link rel="alternate" type="text/markdown" href={new URL(markdownUrl, site)}/>}
+
+<!-- Pagination Relations -->
+{prevUrl && <link rel="prev" href={new URL(prevUrl, site)}/>}
+{nextUrl && <link rel="next" href={new URL(nextUrl, site)}/>}
 
 <!-- Multilingual hreflang alternates -->
 {translationAlternates.map((alt) => (
-    <link rel="alternate" hreflang={alt.lang} href={new URL(alt.href, Astro.site)}/>
+    <link rel="alternate" hreflang={alt.lang} href={new URL(alt.href, site)}/>
 ))}
 {defaultAlternate && (
-    <link rel="alternate" hreflang="x-default" href={new URL(defaultAlternate.href, Astro.site)}/>
+    <link rel="alternate" hreflang="x-default" href={new URL(defaultAlternate.href, site)}/>
 )}
 
 <!-- Preconnect for external resources -->
@@ -87,30 +119,48 @@ const jsonLd = {
 )}
 
 <!-- Canonical URL -->
-<link rel="canonical" href={canonicalURL}/>
+{canonicalURL && <link rel="canonical" href={canonicalURL}/>}
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
-<meta name="title" content={title}/>
-<meta name="keywords" content={localeConfig.keywords}/>
+<meta name="keywords" content={mergedKeywords}/>
 <meta name="description" content={description}/>
 <meta name="author" content={localeConfig.author}/>
 
 <!-- Open Graph / Facebook -->
+<meta property="og:site_name" content={localeConfig.title}/>
+<meta property="og:locale" content={ogLocale}/>
+{ogAlternateLocales.map((altLocale) => (
+    <meta property="og:locale:alternate" content={altLocale}/>
+))}
 <meta property="og:type" content={ogType}/>
-<meta property="og:url" content={Astro.url.href}/>
+<meta property="og:url" content={socialURL}/>
 <meta property="og:title" content={title}/>
 <meta property="og:description" content={description}/>
-<meta property="og:image" content={new URL(image, Astro.url)}/>
+{resolvedImage && (
+    <>
+        <meta property="og:image" content={resolvedImage}/>
+        <meta property="og:image:alt" content={resolvedImageAlt}/>
+    </>
+)}
+{ogType === 'article' && <meta property="article:author" content={localeConfig.author}/>}
 {pubDate && <meta property="article:published_time" content={pubDate.toISOString()}/>}
 {lastModified && <meta property="article:modified_time" content={lastModified}/>}
+{ogType === 'article' && tags.map((tag) => (
+    <meta property="article:tag" content={tag}/>
+))}
 
 <!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image"/>
-<meta property="twitter:url" content={Astro.url.href}/>
-<meta property="twitter:title" content={title}/>
-<meta property="twitter:description" content={description}/>
-<meta property="twitter:image" content={new URL(image, Astro.url)}/>
+<meta name="twitter:card" content={twitterCard}/>
+<meta name="twitter:url" content={socialURL}/>
+<meta name="twitter:title" content={title}/>
+<meta name="twitter:description" content={description}/>
+{resolvedImage && (
+    <>
+        <meta name="twitter:image" content={resolvedImage}/>
+        <meta name="twitter:image:alt" content={resolvedImageAlt}/>
+    </>
+)}
 
 <!-- JSON-LD Structured Data -->
 <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)}/>

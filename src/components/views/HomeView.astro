@@ -2,7 +2,15 @@
 import MainLayout from "../../layouts/MainLayout.astro";
 import Pagination from "../Pagination.astro";
 import PostCard from "../PostCard.astro";
-import {buildLocaleLinks, getDefaultLocale} from "../../utils/i18n";
+import {getTitle} from "../../utils";
+import {
+    buildLocaleLinks,
+    getDefaultLocale,
+    getLocaleConfig,
+    getMessages,
+    localizePath,
+} from "../../utils/i18n";
+import {buildWebPageNode} from "../../utils/seo";
 import type {LocalizedPost} from "../../utils/posts";
 import type {Page} from "astro";
 
@@ -12,12 +20,42 @@ interface Props {
 }
 
 const {locale, page} = Astro.props;
+const localeConfig = getLocaleConfig(locale);
+const t = getMessages(locale);
 const isFirstPage = page.currentPage === 1;
-const alternates = buildLocaleLinks("/", isFirstPage ? undefined : [locale]);
+const alternates = isFirstPage
+    ? buildLocaleLinks("/")
+    : buildLocaleLinks("/", [locale], undefined, []);
 const enableAutoRedirect = locale === getDefaultLocale() && isFirstPage;
+const title = isFirstPage
+    ? localeConfig.title
+    : getTitle(t.pageTitle(page.currentPage), locale);
+const pagePath = isFirstPage
+    ? localizePath("/", locale)
+    : localizePath(`/${page.currentPage}`, locale);
+const pageUrl = new URL(pagePath, Astro.site).href;
+const jsonLdNodes = [
+    buildWebPageNode({
+        type: "CollectionPage",
+        url: pageUrl,
+        name: title,
+        description: localeConfig.description,
+        inLanguage: localeConfig.lang,
+        site: Astro.site,
+    }),
+];
 ---
-<MainLayout locale={locale} alternates={alternates} enableAutoRedirect={enableAutoRedirect}>
+<MainLayout
+    title={title}
+    locale={locale}
+    alternates={alternates}
+    prevUrl={page.url.prev}
+    nextUrl={page.url.next}
+    jsonLdNodes={jsonLdNodes}
+    enableAutoRedirect={enableAutoRedirect}
+>
     <div class="grow">
+        <h1 class="sr-only">{localeConfig.title}</h1>
         <ul class="flex flex-col gap-4">
             {
                 page.data.map((post) => (

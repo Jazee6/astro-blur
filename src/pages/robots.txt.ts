@@ -1,12 +1,8 @@
 import type {APIRoute} from 'astro';
+import {buildRobotsTxt} from '../utils/seo';
 
-const robotsTxt = `
-User-agent: *
-Allow: /
-Sitemap: ${new URL('sitemap-index.xml', import.meta.env.SITE).href}
-`.trim();
-
-export const GET: APIRoute = () => {
+export const GET: APIRoute = (context) => {
+    const robotsTxt = buildRobotsTxt(context.site ?? import.meta.env.SITE);
     return new Response(robotsTxt, {
         headers: {
             'Content-Type': 'text/plain; charset=utf-8',

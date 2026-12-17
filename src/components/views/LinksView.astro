@@ -2,13 +2,21 @@
 import PageLayout from "../../layouts/PageLayout.astro";
 import {getTitle} from "../../utils";
 import {getCollection} from "astro:content";
-import {buildLocaleLinks, getMessages, resolveLocalizedText} from "../../utils/i18n";
+import {
+    buildLocaleLinks,
+    getLocaleConfig,
+    getMessages,
+    localizePath,
+    resolveLocalizedText,
+} from "../../utils/i18n";
+import {buildBreadcrumbNode, buildWebPageNode} from "../../utils/seo";
 
 interface Props {
     locale: string;
 }
 
 const {locale} = Astro.props;
+const localeConfig = getLocaleConfig(locale);
 const t = getMessages(locale);
 const links = await getCollection("links");
 // 保留 links.json 中的声明顺序，不做构建期随机打乱
@@ -18,6 +26,23 @@ const data = links.map(({data}) => ({
     description: resolveLocalizedText(data.description, locale),
 }));
 const alternates = buildLocaleLinks("/links");
+const pageUrl = new URL(localizePath("/links", locale), Astro.site).href;
+const homeUrl = new URL(localizePath("/", locale), Astro.site).href;
+
+const jsonLdNodes = [
+    buildWebPageNode({
+        type: "CollectionPage",
+        url: pageUrl,
+        name: t.links,
+        description: t.linksDescription,
+        inLanguage: localeConfig.lang,
+        site: Astro.site,
+    }),
+    buildBreadcrumbNode([
+        {name: t.home, url: homeUrl},
+        {name: t.links, url: pageUrl},
+    ]),
+];
 ---
 <PageLayout
     comments={true}
@@ -26,7 +51,9 @@ const alternates = buildLocaleLinks("/links");
     description={t.linksDescription}
     locale={locale}
     alternates={alternates}
+    jsonLdNodes={jsonLdNodes}
 >
+    <h1 class="sr-only">{t.links}</h1>
     <ul data-pagefind-body class="grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-4">
         {data.map(({title, description, url, avatar}, index) => (
                 <li>

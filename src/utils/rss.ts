@@ -10,16 +10,24 @@ import {getLocalizedPosts} from "./posts.ts";
 export async function createRssResponse(context: APIContext, locale: string) {
     const localeConfig = getLocaleConfig(locale);
     const posts = await getLocalizedPosts(locale);
+    const feedUrl = new URL(localizePath('/rss.xml', locale), context.site!).href;
     return rss({
         title: localeConfig.title,
         description: localeConfig.description,
         site: context.site!,
-        customData: `<language>${localeConfig.lang}</language>`,
+        xmlns: {
+            atom: 'http://www.w3.org/2005/Atom',
+        },
+        customData: [
+            `<language>${localeConfig.lang}</language>`,
+            `<atom:link href="${feedUrl}" rel="self" type="application/rss+xml" />`,
+        ].join(''),
         items: posts.map(({entry: {data}, canonicalId}) => ({
             title: data.title,
             description: data.description,
             link: localizePath(`/posts/${canonicalId}`, locale),
             pubDate: data.pubDate,
+            categories: data.tags,
         })),
     });
 }

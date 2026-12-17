@@ -8,6 +8,7 @@ import {
     getMessages,
     getNonDefaultLocales,
     getPostAvailableLocales,
+    getPostTranslationLocales,
     isMultiLanguage,
     localizePath,
     matchBrowserLocale,
@@ -197,7 +198,16 @@ describe("resolveLocalizedPosts & resolveLocalizedPages", () => {
         expect(timeline.map(p => p.canonicalId)).toEqual(["hello", "only-en", "only-zh"]);
 
         expect(getPostAvailableLocales(samplePosts, "only-en", fallbackConfig)).toEqual(["en", "zh", "ja"]);
+        expect(getPostTranslationLocales(samplePosts, "only-en", fallbackConfig)).toEqual(["en"]);
         expect(getPostAvailableLocales(samplePosts, "only-zh", fallbackConfig)).toEqual(["zh"]);
+
+        // 区分语言切换可用语言与真实译文（回退页或非首页分页不输出 hreflang）
+        const fallbackLinks = buildLocaleLinks("/posts/only-en", ["en", "zh"], fallbackConfig, ["en"]);
+        expect(fallbackLinks).toEqual([
+            {locale: "en", lang: "en", label: "English", href: "/posts/only-en/", isTranslation: true},
+            {locale: "zh", lang: "zh-CN", label: "中文", href: "/zh/posts/only-en/", isTranslation: false},
+            {locale: "ja", lang: "ja", label: "日本語", href: "/ja/", isTranslation: false},
+        ]);
     });
 
     test("独立页面同样支持严格隔离与单向默认语言回退", () => {
