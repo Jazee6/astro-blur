@@ -10,15 +10,15 @@ English | [中文](./README.zh.md)
 
 - **Pure Astro & Static** — Zero React/Vue runtime; ships with neutral demo content and local assets.
 - **Site Search** — [Pagefind](https://pagefind.app/) indexes posts, standalone pages, friend links, and projects.
-- **Reading Experience** — Responsive layout, syntax highlighting, build-time Mermaid diagrams, and collapsible TOC.
-- **Tags & SEO** — Case-insensitive paginated tags, OpenGraph, Sitemap, summary-only RSS, and Web App Manifest.
+- **Reading Experience** — Responsive layout, syntax highlighting, build-time Mermaid diagrams, collapsible TOC, and related posts.
+- **SEO, GEO & OG** — Unified JSON-LD, build-time dynamic OG images ([Takumi](https://takumi.kane.tw/)), `/llms.txt` & `.md` endpoints, Sitemap, summary-only RSS, and Web App Manifest.
+- **Multi-language** — Built-in `en` / `zh` UI with optional multi-language publishing (`locales`), `hreflang`, and one-way fallback.
 - **Theme Mode & Motion** — Flash-free system / light / dark modes with restrained, reduced-motion-aware transitions.
-- **Bilingual UI** — English and Chinese interface (`en` / `zh`) with per-post language support.
 - **Optional Comments** — [Twikoo](https://twikoo.js.org/) support, disabled by default.
 
 ## Quick Start
 
-Requires [Bun](https://bun.sh) (plus a Chromium-based browser only when building posts with Mermaid diagrams).
+Requires [Bun](https://bun.sh).
 
 ```shell
 npx degit Jazee6/astro-blur#main my-blog
@@ -32,7 +32,7 @@ Common scripts:
 | Command | Description |
 | --- | --- |
 | `bun run dev` | Start dev server |
-| `bun run new <path>` | Create a post under `src/content/posts/` |
+| `bun run new <path> [--lang <locale>]` | Create a post under `src/content/posts/` |
 | `bun run build` | Type-check, build, and generate Pagefind index |
 | `bun run preview` | Preview the production build locally |
 
@@ -41,7 +41,7 @@ Common scripts:
 ```text
 src/
 ├── content/
-│   ├── posts/      # Posts (nested directories and .md / .mdx supported)
+│   ├── posts/      # Posts (nested dirs, <lang>/ subdirs, .md / .mdx)
 │   ├── pages/      # Standalone pages
 │   └── data/       # Friend links and projects
 └── config.ts       # Site configuration
@@ -51,49 +51,53 @@ src/
 
 ### Configuration & Comments
 
-Edit `src/config.ts` to configure site metadata, navigation, social links, pagination, site language, and comments.
+Edit `src/config.ts` to configure site metadata, navigation, social links, pagination, languages, `robots`, `manifest`, and comments.
 
-- **Site language**: Set `language` (`en` by default; supports `en` and `zh` / `zh-CN`, others fall back to `en`).
-- **Comments**: Disabled by default. Set `twikooUri` to your [Twikoo](https://twikoo.js.org/) endpoint to enable (loaded from jsDelivr v1.7.19 with SRI).
+- **Site language**: Set `language` (`en` by default; supports `en` and `zh` / `zh-CN`, others fall back to `en`). Add `locales` for multi-language publishing (`/<lang>/` routes, `<lang>/` content subdirs, optional `fallbackToDefaultLocale`).
+- **Comments**: Disabled by default. Set `twikooUri` to your [Twikoo](https://twikoo.js.org/) endpoint to enable (jsDelivr v1.7.19 with SRI).
 
 ### Writing Posts
 
-`bun run new` supports nested paths and preserves `.md` / `.mdx` extensions:
-
 ```shell
-bun run new hello-world         # src/content/posts/hello-world.md
-bun run new notes/2026/hello    # src/content/posts/notes/2026/hello.md
-bun run new notes/hello.mdx     # src/content/posts/notes/hello.mdx
+bun run new hello-world                # src/content/posts/hello-world.md
+bun run new notes/2026/hello           # src/content/posts/notes/2026/hello.md
+bun run new notes/hello.mdx            # src/content/posts/notes/hello.mdx
+bun run new hello-world --lang zh      # src/content/posts/zh/hello-world.md
 ```
 
-For a post written in a different language than the site, set `lang` in frontmatter:
+Optional frontmatter fields:
 
 ```yaml
 ---
 title: 你好
-lang: zh   # optional, defaults to site language
+lang: zh                # optional, defaults to active locale
+image: /cover.png       # optional, overrides auto-generated OG image
+imageAlt: Cover image   # optional
 ---
 ```
 
-> Only post content is marked with `lang`; the surrounding UI stays in the site language. If your site mixes CJK posts with another site language, add `force_language: zh` (or `ja`) to a root `pagefind.yml` for in-sentence search.
+> `lang` only marks the post content itself; the surrounding UI stays in the active locale.
 
 ### Standalone Pages
 
-Markdown/MDX files under `src/content/pages/` map directly to URLs, including subdirectories (`pages/docs/guide.md` → `/docs/guide`):
+Markdown/MDX files under `src/content/pages/` map directly to URLs, including subdirectories (`pages/docs/guide.md` → `/docs/guide/`):
 
 ```yaml
 ---
 title: About
 description: About this site   # optional, defaults to title
 comments: true                 # optional, defaults to false (requires twikooUri)
+image: /about-og.png           # optional, overrides auto-generated OG image
 ---
 ```
 
-Paths must not collide with reserved paths (`posts`, `tags`, `links`, `projects`, `rss.xml`, `robots.txt`, `404`, `pagefind`, sitemap, or numeric homepage pagination) — conflicts fail the build.
+Paths must not collide with reserved paths (`posts`, `tags`, `links`, `projects`, `og`, `og.png`, `rss.xml`, `robots.txt`, `llms.txt`, `llms-full.txt`, `manifest.json`, `404`, `pagefind`, `_astro`, sitemap, numeric pagination, or non-default locale prefixes) — conflicts fail the build.
 
-### Mermaid Diagrams
+### OG Images, GEO & Mermaid
 
-Mermaid code blocks render at build time into separate light and dark SVGs via Mermaid v13 (no headless browser and zero client-side JS); invalid diagrams fail the build.
+- **OG images**: Auto-generated at build time (`1200×630` PNG) via `takumi-js` using Geist and system CJK fonts (install `fonts-noto-cjk` on Linux CI for CJK sites). Override with `siteConfig.ogImage` or frontmatter `image`.
+- **GEO**: Automatically generates `/llms.txt`, `/llms-full.txt`, and per-post `/posts/<slug>.md` (plus `/<lang>/...`).
+- **Mermaid**: Code blocks render at build time into light and dark SVGs via Mermaid v13 (zero client-side JS); invalid diagrams fail the build.
 
 ## Showcase
 
