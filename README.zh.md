@@ -93,7 +93,7 @@ comments: true         # 可选，默认 false（需配置 twikooUri）
 
 ### Mermaid 图
 
-文章中的 Mermaid 源代码块在构建期预渲染为亮/暗两套 SVG，无需客户端脚本。构建时依次查找本机 Edge、Chrome 与 Playwright Chromium（`bunx playwright install chromium`）；缺少浏览器或图表语法无效时构建会失败。
+文章中的 Mermaid 源代码块在构建期通过 Mermaid v13 预渲染为亮/暗两套 SVG，无需无头浏览器与客户端脚本；图表语法无效时构建会失败。
 
 ## 谁在使用 Astro Blur？
 

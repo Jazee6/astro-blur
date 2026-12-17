@@ -1,6 +1,6 @@
-import {readFileSync} from "node:fs";
+import {existsSync, readFileSync} from "node:fs";
 import {extname, resolve, sep} from "node:path";
-import {chromium, type Browser, type LaunchOptions, type Page} from "playwright";
+import {Renderer} from "takumi-js/node";
 import {siteConfig, type SiteConfig} from "../config.ts";
 import {getLocaleConfig, isMultiLanguage, localizePath, type I18nConfig} from "./i18n.ts";
 
@@ -36,14 +36,31 @@ const MIME_BY_EXT: Record<string, string> = {
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",
     ".webp": "image/webp",
-    ".avif": "image/avif",
     ".gif": "image/gif",
 };
 
-const BROWSER_CANDIDATES: {name: string; launchOptions: LaunchOptions}[] = [
-    {name: "Microsoft Edge", launchOptions: {channel: "msedge", headless: true, args: ["--disable-gpu"]}},
-    {name: "Google Chrome", launchOptions: {channel: "chrome", headless: true, args: ["--disable-gpu"]}},
-    {name: "Playwright Chromium", launchOptions: {headless: true, args: ["--disable-gpu"]}},
+/**
+ * 按平台分组探测系统 CJK 字体，避免引入额外字体包或构建期联网请求；
+ * 拉丁字符优先使用 Takumi 内置的 Geist 字体。
+ */
+const SYSTEM_CJK_FONT_GROUPS: readonly (readonly string[])[] = [
+    ["/System/Library/Fonts/PingFang.ttc"],
+    ["/System/Library/Fonts/Hiragino Sans GB.ttc"],
+    ["/System/Library/Fonts/STHeiti Medium.ttc", "/System/Library/Fonts/STHeiti Light.ttc"],
+    [
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+    ],
+    [
+        "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc",
+    ],
+    [
+        "/usr/share/fonts/truetype/noto/NotoSansSC-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansSC-Bold.ttf",
+    ],
+    ["/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"],
+    ["C:\\Windows\\Fonts\\msyh.ttc", "C:\\Windows\\Fonts\\msyhbd.ttc"],
 ];
 
 export function escapeHtml(text: string): string {
@@ -122,6 +139,25 @@ function getDomainLabel(site: string | URL): string {
     }
 }
 
+/**
+ * 解析 Takumi 可解码的站点头像（依次尝试 avatar、manifest 图标、favicon，自动跳过不受支持的格式如 .avif）
+ */
+export function resolveOgAvatarDataUri(
+    config: SiteConfig = siteConfig,
+    publicDir: string = resolve(process.cwd(), "public"),
+): string | undefined {
+    const candidates: string[] = [
+        config.avatar,
+        ...(config.manifest?.icons?.map(icon => icon.src) ?? []),
+        config.favicon,
+    ];
+    for (const candidate of candidates) {
+        const uri = loadPublicImageAsDataUri(candidate, publicDir);
+        if (uri) return uri;
+    }
+    return undefined;
+}
+
 export function buildSiteOgInput(
     locale: string,
     site: string | URL = siteConfig.site,
@@ -136,7 +172,7 @@ export function buildSiteOgInput(
         domain: getDomainLabel(site),
         lang: localeConfig.lang,
         localeLabel: isMultiLanguage(config) ? localeConfig.label : undefined,
-        avatarDataUri: loadPublicImageAsDataUri(config.avatar),
+        avatarDataUri: resolveOgAvatarDataUri(config),
     };
 }
 
@@ -167,7 +203,7 @@ export function buildArticleOgInput(params: {
         author: localeConfig.author,
         domain: getDomainLabel(site),
         lang: params.articleLang ?? localeConfig.lang,
-        avatarDataUri: loadPublicImageAsDataUri(config.avatar),
+        avatarDataUri: resolveOgAvatarDataUri(config),
     };
 }
 
@@ -183,7 +219,7 @@ export function buildOgHtml(input: OgCardInput): string {
             overflow: hidden;
             background: #f5f5f5;
             color: #0a0a0a;
-            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Noto Sans SC', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-family: 'Geist', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Noto Sans SC', 'Microsoft YaHei', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             -webkit-font-smoothing: antialiased;
         }
         .canvas {
@@ -468,96 +504,84 @@ ${baseStyles}
 </html>`;
 }
 
-let browserPromise: Promise<Browser> | undefined;
-let sharedPage: Page | undefined;
-let renderQueue: Promise<unknown> = Promise.resolve();
-let inFlight = 0;
-let idleCloseTimer: ReturnType<typeof setTimeout> | undefined;
+interface TakumiContext {
+    renderer: Renderer;
+    cjkFamilies: string[];
+}
 
-async function launchBrowser(): Promise<Browser> {
-    const failures: string[] = [];
-    for (const {name, launchOptions} of BROWSER_CANDIDATES) {
-        try {
-            return await chromium.launch(launchOptions);
-        } catch (error) {
-            failures.push(`${name}: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
+let takumiPromise: Promise<TakumiContext> | undefined;
+
+function rankCjkFamily(name: string, lang: string): number {
+    const lowerLang = lang.toLowerCase();
+    const upperName = name.toUpperCase();
+    if (lowerLang.startsWith("zh-tw") || lowerLang.startsWith("zh-hk") || lowerLang.startsWith("zh-hant")) {
+        if (upperName.includes("TC") || upperName.includes("HK")) return 0;
+        if (upperName.includes("SC")) return 1;
+    } else if (lowerLang.startsWith("ja")) {
+        if (upperName.includes("JP")) return 0;
+    } else if (lowerLang.startsWith("ko")) {
+        if (upperName.includes("KR")) return 0;
+    } else if (upperName.includes("SC") || upperName.includes("GB")) {
+        return 0;
+    }
+    return 2;
+}
+
+async function createTakumiContext(): Promise<TakumiContext> {
+    const renderer = new Renderer();
+    const families = new Set<string>();
+
+    for (const group of SYSTEM_CJK_FONT_GROUPS) {
+        const existing = group.filter(filePath => existsSync(filePath));
+        if (existing.length === 0) continue;
+
+        for (const filePath of existing) {
+            try {
+                const registered = await renderer.registerFont(readFileSync(filePath));
+                for (const family of registered) {
+                    if (family.name && !family.name.startsWith(".")) {
+                        families.add(family.name);
+                    }
+                }
+            } catch {
+                // 忽略个别损坏或不受支持的字体文件，继续尝试下一组
+            }
+        }
+
+        if (families.size > 0) {
+            break;
         }
     }
-    throw new Error([
-        "Rendering OG images needs a Chromium-based browser: install Microsoft Edge or Google Chrome,",
-        "or run `bunx playwright install chromium`.",
-        ...failures,
-    ].join("\n"));
+
+    return {
+        renderer,
+        cjkFamilies: [...families],
+    };
 }
 
-async function getSharedPage(): Promise<Page> {
-    if (sharedPage && !sharedPage.isClosed()) {
-        return sharedPage;
-    }
-    browserPromise ??= launchBrowser();
-    const browser = await browserPromise;
-    sharedPage = await browser.newPage({
-        viewport: {width: 1200, height: 630},
-        deviceScaleFactor: 1,
-    });
-    return sharedPage;
+function getTakumiContext(): Promise<TakumiContext> {
+    takumiPromise ??= createTakumiContext();
+    return takumiPromise;
 }
 
-export async function closeOgBrowser(): Promise<void> {
-    if (idleCloseTimer) {
-        clearTimeout(idleCloseTimer);
-        idleCloseTimer = undefined;
-    }
-    const page = sharedPage;
-    const pendingBrowser = browserPromise;
-    sharedPage = undefined;
-    browserPromise = undefined;
-
-    if (page && !page.isClosed()) {
-        await page.close().catch(() => {});
-    }
-    if (pendingBrowser) {
-        const browser = await pendingBrowser.catch(() => undefined);
-        await browser?.close().catch(() => {});
-    }
-}
-
-function scheduleIdleClose() {
-    if (idleCloseTimer) clearTimeout(idleCloseTimer);
-    idleCloseTimer = setTimeout(() => {
-        if (inFlight === 0) {
-            void closeOgBrowser();
-        }
-    }, 200);
-    idleCloseTimer.unref?.();
+function buildFontFamilies(cjkFamilies: readonly string[], lang: string): string[] {
+    const sortedCjk = [...cjkFamilies].sort((a, b) => rankCjkFamily(a, lang) - rankCjkFamily(b, lang));
+    return ["Geist", ...sortedCjk];
 }
 
 /**
- * 复用单个无头浏览器页面，将 OG 卡片渲染为 1200×630 PNG Buffer
+ * 使用 Takumi（Rust 原生引擎）将 OG 卡片直接渲染为 1200×630 PNG Buffer，无需无头浏览器
  */
-export function renderOgImage(input: OgCardInput): Promise<Buffer> {
-    inFlight++;
-    if (idleCloseTimer) {
-        clearTimeout(idleCloseTimer);
-        idleCloseTimer = undefined;
-    }
-
-    const job = renderQueue.then(async () => {
-        try {
-            const page = await getSharedPage();
-            await page.setContent(buildOgHtml(input), {waitUntil: "load"});
-            const png = await page.screenshot({type: "png"});
-            return Buffer.from(png);
-        } finally {
-            inFlight--;
-            if (inFlight === 0) {
-                scheduleIdleClose();
-            }
-        }
+export async function renderOgImage(input: OgCardInput): Promise<Buffer> {
+    const {renderer, cjkFamilies} = await getTakumiContext();
+    const png = await renderer.render(buildOgHtml(input), {
+        width: 1200,
+        height: 630,
+        format: "png",
+        lang: input.lang,
+        fontFamilies: buildFontFamilies(cjkFamilies, input.lang),
     });
-
-    renderQueue = job.catch(() => {});
-    return job;
+    return Buffer.from(png);
 }
 
 export async function createOgImageResponse(input: OgCardInput): Promise<Response> {

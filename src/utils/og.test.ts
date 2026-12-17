@@ -1,11 +1,10 @@
-import {afterAll, describe, expect, test} from "bun:test";
+import {describe, expect, test} from "bun:test";
 import {siteConfig} from "../config";
 import {parseImageDimensions} from "./image-size";
 import {
     buildArticleOgInput,
     buildOgHtml,
     buildSiteOgInput,
-    closeOgBrowser,
     escapeHtml,
     getArticleTitleFontSize,
     getPageOgPath,
@@ -13,11 +12,8 @@ import {
     getSiteOgPath,
     loadPublicImageAsDataUri,
     renderOgImage,
+    resolveOgAvatarDataUri,
 } from "./og";
-
-afterAll(async () => {
-    await closeOgBrowser();
-});
 
 describe("OG image helpers & renderer", () => {
     test("路径生成遵循默认语言无前缀、非默认语言加前缀规则", () => {
@@ -44,10 +40,18 @@ describe("OG image helpers & renderer", () => {
         expect(getArticleTitleFontSize("每个聊天都是独立服务器，怎么在 Cloudflare 免费方案上搓一个类 Telegram 聊天应用")).toBe(40);
     });
 
-    test("loadPublicImageAsDataUri 读取本地头像并拒绝目录穿越", () => {
+    test("loadPublicImageAsDataUri 读取本地头像并拒绝目录穿越，不支持的格式自动回退", () => {
         const uri = loadPublicImageAsDataUri(siteConfig.favicon);
         expect(uri?.startsWith("data:image/svg+xml;base64,")).toBe(true);
         expect(loadPublicImageAsDataUri("/../package.json")).toBeUndefined();
+        expect(loadPublicImageAsDataUri("/avatar.avif")).toBeUndefined();
+
+        const fallbackUri = resolveOgAvatarDataUri({
+            ...siteConfig,
+            avatar: "/avatar.avif",
+            manifest: {icons: [{src: siteConfig.favicon, sizes: "any", type: "image/svg+xml"}]},
+        });
+        expect(fallbackUri?.startsWith("data:image/svg+xml;base64,")).toBe(true);
     });
 
     test("buildOgHtml 生成安全转义的站点卡片与文章卡片 HTML", () => {

@@ -1,44 +1,21 @@
 import {createHash} from "node:crypto";
 import {fileURLToPath} from "node:url";
-import {createMermaidRenderer, type MermaidRenderer, type RenderResult} from "mermaid-isomorphic";
-import {chromium, type LaunchOptions} from "playwright";
+import {createMermaid, type Mermaid, type RenderResult} from "mermaid";
 import {defineHastPlugin} from "satteri";
 
 const DIAGRAM_INDEX_KEY = "hastMermaidDiagramIndex";
 
-/**
- * 依次尝试本机 Edge、Chrome 与 Playwright 自带的 Chromium，使用第一个能启动的浏览器。
- */
-const BROWSER_CANDIDATES: {name: string; launchOptions: LaunchOptions}[] = [
-    {name: "Microsoft Edge", launchOptions: {channel: "msedge", headless: true}},
-    {name: "Google Chrome", launchOptions: {channel: "chrome", headless: true}},
-    {name: "Playwright Chromium", launchOptions: {headless: true}},
-];
+let mermaidInstance: Mermaid | undefined;
 
-async function findLaunchOptions(): Promise<LaunchOptions> {
-    const failures: string[] = [];
-    for (const {name, launchOptions} of BROWSER_CANDIDATES) {
-        try {
-            const browser = await chromium.launch(launchOptions);
-            await browser.close();
-            return launchOptions;
-        } catch (error) {
-            failures.push(`${name}: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
-        }
+function getMermaid(): Mermaid {
+    if (!mermaidInstance) {
+        mermaidInstance = createMermaid();
+        mermaidInstance.initialize({
+            deterministic: true,
+            securityLevel: "strict",
+        });
     }
-    throw new Error([
-        "Rendering Mermaid diagrams needs a Chromium-based browser: install Microsoft Edge or Google Chrome,",
-        "or run `bunx playwright install chromium`.",
-        ...failures,
-    ].join("\n"));
-}
-
-// 只在首次遇到 Mermaid 源代码块时探测浏览器，没有图表的站点构建不需要浏览器
-let rendererPromise: Promise<MermaidRenderer> | undefined;
-
-function getRenderer(): Promise<MermaidRenderer> {
-    rendererPromise ??= findLaunchOptions().then(launchOptions => createMermaidRenderer({launchOptions}));
-    return rendererPromise;
+    return mermaidInstance;
 }
 
 const themes = ["default", "dark"] as const;
@@ -64,33 +41,19 @@ function createDiagramPrefix(location: string, index: number, source: string): s
     return `mermaid-${digest}-${index}`;
 }
 
-function unwrapRenderResult(result: PromiseSettledResult<RenderResult>, theme: MermaidTheme): RenderResult {
-    if (result.status === "fulfilled") {
-        return result.value;
-    }
-
-    throw new Error(`Failed to render the ${theme} Mermaid diagram`, {cause: result.reason});
-}
-
 async function renderTheme(source: string, prefix: string, theme: MermaidTheme): Promise<RenderResult> {
-    const renderer = await getRenderer();
-    const [result] = await renderer([source], {
-        prefix: `${prefix}-${theme}`,
-        mermaidConfig: {
-            deterministicIds: true,
-            deterministicIDSeed: `${prefix}-${theme}`,
-            secure: ["securityLevel", "theme", "themeVariables"],
-            securityLevel: "strict",
-            suppressErrorRendering: true,
-            theme,
-        },
-    });
-
-    if (!result) {
-        throw new Error(`Mermaid returned no ${theme} render result`);
+    const mermaid = getMermaid();
+    try {
+        return await mermaid.render(`${prefix}-${theme}`, source, {
+            config: {
+                deterministic: true,
+                securityLevel: "strict",
+                theme,
+            },
+        });
+    } catch (error) {
+        throw new Error(`Failed to render the ${theme} Mermaid diagram`, {cause: error});
     }
-
-    return unwrapRenderResult(result, theme);
 }
 
 export async function renderMermaidDiagram(source: string, prefix: string): Promise<string> {
