@@ -33,7 +33,7 @@ const navLinks = navBarConfig.links.map((link) => ({
             <a href={localizePath('/', locale)}>{localeConfig.title}</a>
         </div>
 
-        <nav class="ml-auto max-sm:hidden">
+        <nav class="ml-auto max-sm:hidden" aria-label={t.mainNav}>
             {
                 navLinks.map((link) => (
                     <a class="ml-8 hover:text-secondary transition-colors" href={link.url}
@@ -46,6 +46,7 @@ const navLinks = navBarConfig.links.map((link) => ({
                 <Icon class="w-6 h-6 m-auto" name="material-symbols:menu-rounded"/>
             </button>
             <nav id="menu-dropdown"
+                 aria-label={t.mainNav}
                  class="absolute top-10 right-0 rounded-xl shadow-xl bg-base hidden origin-top-right transition-[opacity,scale,display] transition-discrete starting:opacity-0 starting:scale-95 [&.hidden]:opacity-0 [&.hidden]:scale-95">
                 {
                     navLinks.map((link) => (

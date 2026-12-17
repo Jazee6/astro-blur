@@ -2,7 +2,7 @@
 import {siteConfig, socialLinks} from "../config";
 import {Icon} from 'astro-icon/components'
 import BaseLayout from "./BaseLayout.astro";
-import {getDefaultLocale, getLocaleConfig} from "../utils/i18n";
+import {getDefaultLocale, getLocaleConfig, resolveLocalizedText} from "../utils/i18n";
 import type {ComponentProps} from "astro/types";
 
 type Props = ComponentProps<typeof BaseLayout>
@@ -27,11 +27,17 @@ const localeConfig = getLocaleConfig(locale);
                         </div>
                         <div class="flex self-center mt-2 gap-2">
                             {
-                                socialLinks.map((link) => (
-                                        <a href={link.url} target="_blank" rel="noopener noreferrer" aria-label={link.label}>
+                                socialLinks.map((link) => {
+                                    const isHttp = /^https?:\/\//i.test(link.url);
+                                    return (
+                                        <a href={link.url}
+                                           target={isHttp ? "_blank" : undefined}
+                                           rel={isHttp ? "me noopener noreferrer" : undefined}
+                                           aria-label={resolveLocalizedText(link.label, locale)}>
                                             <Icon class="w-8 h-8 hover:text-secondary transition-colors" name={link.icon}/>
                                         </a>
-                                ))
+                                    );
+                                })
                             }
                         </div>
                     </div>

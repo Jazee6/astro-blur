@@ -17,6 +17,9 @@ const RESERVED_SEGMENTS = new Set([
     "projects",
     "rss.xml",
     "robots.txt",
+    "llms.txt",
+    "llms-full.txt",
+    "manifest.json",
     "404",
     "pagefind",
     "_astro",
@@ -138,6 +141,24 @@ export function resolveLocalizedPages<T extends {id: string; filePath?: string; 
     }
 
     return result;
+}
+
+/**
+ * 返回指定规范独立页面在站点启用的哪些语言下存在真实译文（不含内容回退副本，用于 hreflang 互链）
+ */
+export function getPageTranslationLocales<T extends {id: string}>(
+    pages: T[],
+    canonicalId: string,
+    config: I18nConfig = siteConfig,
+): string[] {
+    const present = new Set<string>();
+    for (const entry of pages) {
+        const parsed = parseContentId(entry.id, config);
+        if (parsed.canonicalId === canonicalId) {
+            present.add(parsed.locale);
+        }
+    }
+    return getEnabledLocales(config).filter(locale => present.has(locale));
 }
 
 /**

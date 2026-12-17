@@ -3,7 +3,11 @@ import StandalonePageView from "../../components/views/StandalonePageView.astro"
 import {getCollection} from 'astro:content';
 import type {CollectionEntry} from 'astro:content';
 import {getNonDefaultLocales} from "../../utils/i18n";
-import {getPageAvailableLocales, resolveLocalizedPages} from "../../utils/pages";
+import {
+    getPageAvailableLocales,
+    getPageTranslationLocales,
+    resolveLocalizedPages,
+} from "../../utils/pages";
 
 export async function getStaticPaths() {
     const locales = getNonDefaultLocales();
@@ -16,6 +20,7 @@ export async function getStaticPaths() {
             props: {
                 page,
                 availableLocales: getPageAvailableLocales(allPages, page.canonicalId),
+                translationLocales: getPageTranslationLocales(allPages, page.canonicalId),
             },
         }));
     });
@@ -31,8 +36,13 @@ interface Props {
         articleLang: string;
     };
     availableLocales: string[];
+    translationLocales: string[];
 }
 
-const {page, availableLocales} = Astro.props;
+const {page, availableLocales, translationLocales} = Astro.props;
 ---
-<StandalonePageView page={page} availableLocales={availableLocales}/>
+<StandalonePageView
+    page={page}
+    availableLocales={availableLocales}
+    translationLocales={translationLocales}
+/>

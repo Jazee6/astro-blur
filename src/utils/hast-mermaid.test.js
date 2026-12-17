@@ -26,7 +26,7 @@ describe("hastMermaid", () => {
 
         expect(html.match(/class="mermaid-diagram"/g)).toHaveLength(2);
         expect(html.match(/mermaid-diagram__theme--light/g)).toHaveLength(2);
-        expect(html.match(/mermaid-diagram__theme--dark/g)).toHaveLength(2);
+        expect(html.match(/mermaid-diagram__theme--dark" aria-hidden="true" data-pagefind-ignore/g)).toHaveLength(2);
         expect(html.match(/<title/g)).toHaveLength(4);
         expect(html.match(/<desc/g)).toHaveLength(4);
         expect(html).not.toContain("language-mermaid");

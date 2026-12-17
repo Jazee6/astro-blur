@@ -44,9 +44,9 @@ const getUrl = (page: number) => {
     return customGetUrl ? customGetUrl(page) : localizePath(page === 1 ? '/' : `/${page}`, locale)
 }
 ---
-<div class:list={[className, 'flex gap-2']}>
+<nav aria-label={t.pagination} class:list={[className, 'flex gap-2']}>
     {page.url.prev ? (
-            <a href={page.url.prev} aria-label={t.previousPage}
+            <a href={page.url.prev} rel="prev" aria-label={t.previousPage}
                class="block p-2 rounded-xl bg-base hover:bg-hover cursor-pointer transition-colors">
                 <Icon class="w-8 h-8" name="material-symbols:chevron-left-rounded"/>
             </a>
@@ -83,7 +83,7 @@ const getUrl = (page: number) => {
     </div>
 
     {page.url.next ? (
-            <a href={page.url.next} aria-label={t.nextPage}
+            <a href={page.url.next} rel="next" aria-label={t.nextPage}
                class="block p-2 rounded-xl bg-base hover:bg-hover cursor-pointer transition-colors">
                 <Icon class="w-8 h-8" name="material-symbols:chevron-right-rounded"/>
             </a>
@@ -92,4 +92,4 @@ const getUrl = (page: number) => {
                 <Icon class="w-8 h-8" name="material-symbols:chevron-right-rounded"/>
             </span>
     )}
-</div>
+</nav>

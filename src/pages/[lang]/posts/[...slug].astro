@@ -4,7 +4,9 @@ import {getNonDefaultLocales} from "../../../utils/i18n";
 import {
     getLocalizedTimeline,
     getPostAvailableLocales,
+    getPostTranslationLocales,
     getPublishedPosts,
+    getRelatedPosts,
     resolveLocalizedPosts,
     type LocalizedPost,
 } from "../../../utils/posts";
@@ -14,7 +16,8 @@ export async function getStaticPaths() {
     if (locales.length === 0) return [];
     const allPosts = await getPublishedPosts();
     return locales.flatMap(locale => {
-        const timeline = getLocalizedTimeline(resolveLocalizedPosts(allPosts, locale));
+        const localized = resolveLocalizedPosts(allPosts, locale);
+        const timeline = getLocalizedTimeline(localized);
         return timeline.map((post, index) => ({
             params: {lang: locale, slug: post.canonicalId},
             props: {
@@ -22,6 +25,8 @@ export async function getStaticPaths() {
                 prev: timeline[index - 1] ?? null,
                 next: timeline[index + 1] ?? null,
                 availableLocales: getPostAvailableLocales(allPosts, post.canonicalId),
+                translationLocales: getPostTranslationLocales(allPosts, post.canonicalId),
+                relatedPosts: getRelatedPosts(post, localized),
             },
         }));
     });
@@ -32,8 +37,17 @@ interface Props {
     prev: LocalizedPost | null;
     next: LocalizedPost | null;
     availableLocales: string[];
+    translationLocales: string[];
+    relatedPosts: LocalizedPost[];
 }
 
-const {post, prev, next, availableLocales} = Astro.props;
+const {post, prev, next, availableLocales, translationLocales, relatedPosts} = Astro.props;
 ---
-<PostView post={post} prev={prev} next={next} availableLocales={availableLocales}/>
+<PostView
+    post={post}
+    prev={prev}
+    next={next}
+    availableLocales={availableLocales}
+    translationLocales={translationLocales}
+    relatedPosts={relatedPosts}
+/>

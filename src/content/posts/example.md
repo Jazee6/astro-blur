@@ -121,7 +121,7 @@ flowchart LR
 
 [GitHub](https://github.com)
 
-[Relative link to the About page](/about)
+[Relative link to the About page](/about/)
 
 [Link with a title](https://astro.build "Astro website")
 

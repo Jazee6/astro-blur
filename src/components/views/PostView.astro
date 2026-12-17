@@ -1,7 +1,6 @@
 ---
-import {getTitle, serializeJsonLd} from "../../utils";
+import {getTitle} from "../../utils";
 import {normalizeTag} from "../../utils/tags";
-import {siteConfig} from "../../config";
 import {
     buildLocaleLinks,
     contentLang,
@@ -9,6 +8,14 @@ import {
     getMessages,
     localizePath,
 } from "../../utils/i18n";
+import {
+    buildBlogPostingNode,
+    buildBreadcrumbNode,
+    countWords,
+    isSameDay,
+    resolveSocialImage,
+} from "../../utils/seo";
+import {getPostMarkdownPath} from "../../utils/geo";
 import type {LocalizedPost} from "../../utils/posts";
 import Badge from "../Badge.astro";
 import FallbackNotice from "../FallbackNotice.astro";
@@ -24,10 +31,19 @@ interface Props {
     prev: LocalizedPost | null;
     next: LocalizedPost | null;
     availableLocales: string[];
+    translationLocales?: string[];
+    relatedPosts?: LocalizedPost[];
 }
 
-const {post, prev, next, availableLocales} = Astro.props;
-const {entry, locale, canonicalId, isFallback, articleLang} = post;
+const {
+    post,
+    prev,
+    next,
+    availableLocales,
+    translationLocales = availableLocales,
+    relatedPosts = [],
+} = Astro.props;
+const {entry, locale, canonicalId, sourceLocale, isFallback, articleLang} = post;
 const {data} = entry;
 const {Content, headings, remarkPluginFrontmatter} = await render(entry);
 const localeConfig = getLocaleConfig(locale);
@@ -36,35 +52,61 @@ const t = getMessages(locale);
 // 文章语言只标注文章自身文字（标题、正文、目录项），日期、标签等周边界面沿用当前语言
 const lang = contentLang(articleLang, localeConfig.lang);
 const canonicalPostPath = `/posts/${canonicalId}`;
-const alternates = buildLocaleLinks(canonicalPostPath, availableLocales);
+const alternates = buildLocaleLinks(
+    canonicalPostPath,
+    availableLocales,
+    undefined,
+    isFallback ? [] : translationLocales,
+);
 
-const articleUrl = new URL(localizePath(canonicalPostPath, locale), Astro.site).href;
-const blogPostingJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: data.title,
-    description: data.description,
-    datePublished: data.pubDate.toISOString(),
-    dateModified: remarkPluginFrontmatter.lastModified,
-    author: {
-        '@type': 'Person',
-        name: localeConfig.author,
-        url: siteConfig.site,
-    },
-    url: articleUrl,
-    inLanguage: articleLang,
-};
+const canonical = isFallback ? localizePath(canonicalPostPath, sourceLocale) : undefined;
+const robots = isFallback ? "noindex, follow" : undefined;
+const articleUrl = new URL(canonical ?? localizePath(canonicalPostPath, locale), Astro.site).href;
+const homeUrl = new URL(localizePath("/", locale), Astro.site).href;
+const socialImage = resolveSocialImage(data.image);
+const lastModifiedStr: string | undefined = remarkPluginFrontmatter.lastModified;
+const lastModifiedDate = lastModifiedStr ? new Date(lastModifiedStr) : undefined;
+const showUpdatedDate = Boolean(
+    lastModifiedDate
+    && !Number.isNaN(lastModifiedDate.valueOf())
+    && !isSameDay(data.pubDate, lastModifiedDate),
+);
+
+const jsonLdNodes = [
+    buildBlogPostingNode({
+        url: articleUrl,
+        headline: data.title,
+        description: data.description,
+        datePublished: data.pubDate,
+        dateModified: lastModifiedStr,
+        inLanguage: articleLang,
+        image: socialImage,
+        tags: data.tags,
+        wordCount: countWords(entry.body),
+        site: Astro.site,
+    }),
+    buildBreadcrumbNode([
+        {name: t.home, url: homeUrl},
+        {name: data.title, url: articleUrl},
+    ]),
+];
 ---
 <MainLayout
     title={getTitle(data.title, locale)}
     description={data.description}
+    image={socialImage}
+    imageAlt={data.imageAlt ?? data.title}
     ogType="article"
     pubDate={data.pubDate}
-    lastModified={remarkPluginFrontmatter.lastModified}
+    lastModified={lastModifiedStr}
+    tags={data.tags}
     locale={locale}
     alternates={alternates}
+    canonical={canonical}
+    robots={robots}
+    markdownUrl={getPostMarkdownPath(canonicalId, locale)}
+    jsonLdNodes={jsonLdNodes}
 >
-    <script is:inline slot="head" type="application/ld+json" set:html={serializeJsonLd(blogPostingJsonLd)}/>
     <Toc slot="aside" headings={headings} lang={lang} locale={locale}/>
     <div class='flex flex-col gap-4 grow min-w-0'>
         <article class="article base-card grow" data-pagefind-body data-pagefind-meta={lang && `lang:${lang}`}>
@@ -72,9 +114,18 @@ const blogPostingJsonLd = {
             <h1 lang={lang}>{data.title}</h1>
 
             <div class="flex gap-2 not-prose flex-wrap">
-                <Badge icon="material-symbols:edit-calendar-rounded">
-                    {new Date(remarkPluginFrontmatter.lastModified).toLocaleDateString(localeConfig.lang)}
+                <Badge icon="material-symbols:calendar-today-rounded">
+                    <time datetime={data.pubDate.toISOString()} title={t.publishedOn}>
+                        {data.pubDate.toLocaleDateString(localeConfig.lang)}
+                    </time>
                 </Badge>
+                {showUpdatedDate && lastModifiedDate && (
+                    <Badge icon="material-symbols:edit-calendar-rounded">
+                        <time datetime={lastModifiedDate.toISOString()} title={t.updatedOn}>
+                            {lastModifiedDate.toLocaleDateString(localeConfig.lang)}
+                        </time>
+                    </Badge>
+                )}
                 {data.tags.map(tag => (
                         <a href={localizePath(`/tags/${encodeURIComponent(normalizeTag(tag))}`, locale)}>
                             <Badge icon="material-symbols:tag-rounded">{tag}</Badge>
@@ -92,7 +143,7 @@ const blogPostingJsonLd = {
         </article>
 
         {(prev || next) && (
-                <nav class="flex gap-4">
+                <nav class="flex gap-4" aria-label={t.postNav}>
                     {prev ? (
                                     <a href={localizePath(`/posts/${prev.canonicalId}`, locale)}
                                        class="flex-1 min-w-0 card p-3">
@@ -110,6 +161,27 @@ const blogPostingJsonLd = {
                         ) :
                             <div class="flex-1"/>}
                 </nav>
+        )}
+
+        {relatedPosts.length > 0 && (
+                <section class="flex flex-col gap-2" aria-labelledby="related-posts-heading">
+                    <h2 id="related-posts-heading" class="text-sm font-bold text-secondary px-1">{t.relatedPosts}</h2>
+                    <ul class="grid sm:grid-cols-3 grid-cols-1 gap-4">
+                        {relatedPosts.map(rel => (
+                            <li>
+                                <a href={localizePath(`/posts/${rel.canonicalId}`, locale)}
+                                   class="card p-3 flex flex-col gap-1 h-full">
+                                    <p class="font-bold line-clamp-1" lang={contentLang(rel.articleLang, localeConfig.lang)}>
+                                        {rel.entry.data.title}
+                                    </p>
+                                    <p class="text-secondary text-sm line-clamp-2" lang={contentLang(rel.articleLang, localeConfig.lang)}>
+                                        {rel.entry.data.description}
+                                    </p>
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
         )}
 
         <Comment locale={locale} path={canonicalPostPath}/>

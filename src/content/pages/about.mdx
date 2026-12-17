@@ -1,16 +1,24 @@
 ---
 title: 'About'
+description: 'About Astro Blur, a minimalist static blog theme built with Astro.'
 ---
 import {Icon} from 'astro-icon/components'
 import {socialLinks} from '../../config'
+import {resolveLocalizedText} from '../../utils/i18n'
 
 <div className="flex self-center mt-2 gap-2">
     {
-        socialLinks.map((link) => (
-            <a href={link.url} target="_blank" rel="noopener noreferrer" aria-label={link.label}>
-                <Icon class="w-8 h-8 hover:text-secondary transition-colors" name={link.icon}/>
-            </a>
-        ))
+        socialLinks.map((link) => {
+            const isHttp = /^https?:\/\//i.test(link.url);
+            return (
+                <a href={link.url}
+                   target={isHttp ? "_blank" : undefined}
+                   rel={isHttp ? "me noopener noreferrer" : undefined}
+                   aria-label={resolveLocalizedText(link.label, 'en')}>
+                    <Icon class="w-8 h-8 hover:text-secondary transition-colors" name={link.icon}/>
+                </a>
+            );
+        })
     }
 </div>
 
