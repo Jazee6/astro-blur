@@ -16,6 +16,8 @@ describe("getReservedPathConflict", () => {
         expect(getReservedPathConflict("llms.txt")).not.toBeNull();
         expect(getReservedPathConflict("llms-full.txt")).not.toBeNull();
         expect(getReservedPathConflict("manifest.json")).not.toBeNull();
+        expect(getReservedPathConflict("og")).not.toBeNull();
+        expect(getReservedPathConflict("og.png")).not.toBeNull();
     });
 
     test("纯数字首段与首页分页冲突", () => {

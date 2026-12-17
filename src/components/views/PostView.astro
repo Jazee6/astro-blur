@@ -13,9 +13,9 @@ import {
     buildBreadcrumbNode,
     countWords,
     isSameDay,
-    resolveSocialImage,
 } from "../../utils/seo";
 import {getPostMarkdownPath} from "../../utils/geo";
+import {getPostOgPath} from "../../utils/og";
 import type {LocalizedPost} from "../../utils/posts";
 import Badge from "../Badge.astro";
 import FallbackNotice from "../FallbackNotice.astro";
@@ -63,7 +63,7 @@ const canonical = isFallback ? localizePath(canonicalPostPath, sourceLocale) : u
 const robots = isFallback ? "noindex, follow" : undefined;
 const articleUrl = new URL(canonical ?? localizePath(canonicalPostPath, locale), Astro.site).href;
 const homeUrl = new URL(localizePath("/", locale), Astro.site).href;
-const socialImage = resolveSocialImage(data.image);
+const socialImage = data.image ?? getPostOgPath(canonicalId, locale);
 const lastModifiedStr: string | undefined = remarkPluginFrontmatter.lastModified;
 const lastModifiedDate = lastModifiedStr ? new Date(lastModifiedStr) : undefined;
 const showUpdatedDate = Boolean(
