@@ -13,18 +13,18 @@ const t = getMessages(locale);
 
 <footer class="relative mt-auto bg-base h-16 shrink-0 py-2">
     <div class="container-global text-secondary text-sm flex flex-col justify-center h-full">
+        <div>&copy; {new Date().getFullYear()} {localeConfig.author}</div>
         <div class="flex items-center gap-2">
-            <span>&copy; {new Date().getFullYear()} {localeConfig.author}</span>
+            <span>
+                Powered by <a class="text-primary hover:text-secondary hover:underline transition-colors"
+                              href="https://github.com/Jazee6/astro-blur"
+                              target="_blank" rel="noopener noreferrer">Astro
+                Blur</a> {version}
+            </span>
             <span aria-hidden="true">&middot;</span>
             <a class="text-primary hover:text-secondary hover:underline transition-colors"
                href={localizePath('/rss.xml', locale)}
                aria-label={t.rssFeed}>RSS</a>
-        </div>
-        <div>
-            Powered by <a class="text-primary hover:text-secondary hover:underline transition-colors"
-                          href="https://github.com/Jazee6/astro-blur"
-                          target="_blank" rel="noopener noreferrer">Astro
-            Blur</a> {version}
         </div>
     </div>
 </footer>
