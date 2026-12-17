@@ -93,7 +93,7 @@ Paths must not collide with reserved paths (`posts`, `tags`, `links`, `projects`
 
 ### Mermaid Diagrams
 
-Mermaid code blocks render at build time into separate light and dark SVGs (zero client-side JS). The build looks for Edge, Chrome, or Playwright Chromium (`bunx playwright install chromium`), and fails on missing browsers or invalid diagrams.
+Mermaid code blocks render at build time into separate light and dark SVGs via Mermaid v13 (no headless browser and zero client-side JS); invalid diagrams fail the build.
 
 ## Showcase
 

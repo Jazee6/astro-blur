@@ -31,7 +31,7 @@ describe("hastMermaid", () => {
         expect(html.match(/<desc/g)).toHaveLength(4);
         expect(html).not.toContain("language-mermaid");
 
-        const svgIds = [...html.matchAll(/<svg id="([^"]+)"/g)].map((match) => match[1]);
+        const svgIds = [...html.matchAll(/<svg\b[^>]*\bid="([^"]+)"/g)].map((match) => match[1]);
         expect(svgIds).toHaveLength(4);
         expect(new Set(svgIds).size).toBe(4);
     }, 30_000);

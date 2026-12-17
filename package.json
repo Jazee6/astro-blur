@@ -31,11 +31,11 @@
     "astro": "^7.3.1",
     "astro-icon": "^1.2.0",
     "medium-zoom": "^1.1.0",
-    "mermaid-isomorphic": "^3.1.0",
+    "mermaid": "^13.0.0",
     "pagefind": "^1.5.2",
-    "playwright": "^1.63.0",
     "satteri": "^0.10.5",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "takumi-js": "^2.23.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
