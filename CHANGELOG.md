@@ -2,6 +2,35 @@
 
 本项目的所有显著变更都记录在此文件中。
 
+## [2.2.0] - 2026-12-17
+
+### Added
+
+- 构建期动态生成 `1200×630` OG 社交分享图（站点默认 `/og.png`、文章 `/og/posts/<slug>.png`、独立页面 `/og/pages/<slug>.png` 及多语言 `/<lang>/...`），采用 Astro Blur 极简浅色毛玻璃卡片风格，由 Rust 原生渲染引擎 `takumi-js` 驱动，内置 Geist 拉丁字体并按平台自动加载系统 CJK 字体；文章与独立页面 frontmatter 支持可选 `image` / `imageAlt` 覆写。
+- GEO（生成式引擎优化）支持：自动生成 `/llms.txt`、`/llms-full.txt`（及各语言版本）与单篇文章原始 Markdown 端点 `/posts/<slug>.md`，并在文章页输出 `<link rel="alternate" type="text/markdown">`。
+- 全面 SEO 与结构化数据增强：全站统一输出单条 `@id` 关联的 JSON-LD `@graph`（`WebSite`、`Person` + `sameAs`、`BlogPosting`、`BreadcrumbList`、`WebPage`、项目页 `ItemList`）；自动补充 `og:site_name`、`og:locale`、`og:locale:alternate`、`og:image:width/height/alt`、`article:author/tag` 与分页 `rel="prev"` / `rel="next"`。
+- 动态生成 `/robots.txt`（默认屏蔽 `/pagefind/`，支持通过 `siteConfig.robots.aiCrawlers` 配置 AI 爬虫策略）与 `/manifest.json`（从 `siteConfig.manifest` 同步生成）。
+- 站点地图增强：按配置动态生成多语言 `xhtml:link`，从 git 历史注入 `<lastmod>`，自动排除 `/404/` 与开启内容回退时的重复页面。
+- 文章页新增「相关文章」推荐与带 `<time datetime>` 的发布/更新日期；页脚补充可见 RSS 订阅入口；HTTP 社交链接自动附加 `rel="me noopener noreferrer"`。
+- 性能与可访问性优化：文章内本地/远程图片自动补全宽高以消除 CLS，首图设 `fetchpriority="high"` 其余懒加载；GFM 任务列表复选框自动注入 `aria-label`。
+
+### Changed
+
+- Mermaid 源代码块迁移至 Mermaid v13 原生无 DOM 构建期渲染，彻底摆脱无头浏览器依赖并显著加快构建速度。
+- 统一目录路由尾斜杠（`trailingSlash: 'always'`），RSS 新增 `<atom:link rel="self">` 与文章 `<category>` 标签。
+- `LocaleRedirectScript` 对常见搜索引擎与 AI 爬虫跳过客户端自动语言跳转。
+
+### Fixed
+
+- 修复 Twitter Card 元标签误用 `property` 导致未按规范使用 `name` 的问题。
+- 修复 404 页面泄露 `canonical`/`hreflang` 与缺少 `<h1>`、分页页错误输出 `hreflang`、内容回退页 `canonical` 未指向默认语言原文及缺少 `noindex, follow` 的问题。
+- 修复顶栏语言切换器图标垂直对齐偏差；为暗色 Mermaid 副本 SVG 补充 `aria-hidden="true"` 与 `data-pagefind-ignore`。
+
+### Removed
+
+- 移除 `playwright` 与 `mermaid-isomorphic` 依赖，本地开发与 CI 构建不再需要安装 Chromium/Edge/Chrome。
+- 移除静态 `public/manifest.json` 与 `public/og-image.png`，改为构建期动态生成。
+
 ## [2.1.0] - 2026-12-15
 
 ### Added
