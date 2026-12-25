@@ -54,7 +54,8 @@ const jsonLdNodes = [
                     <div class="flex flex-wrap gap-2">
                         {tags.map(tag => (
                             <Badge href={localizePath(`/tags/${encodeURIComponent(tag.id)}`, locale)}>
-                                #{tag.label} {tag.count}
+                                <span>#{tag.label}</span>
+                                <span>{tag.count}</span>
                             </Badge>
                         ))}
                     </div>
