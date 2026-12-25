@@ -5,8 +5,10 @@ import icon from "astro-icon";
 import {satteri} from '@astrojs/markdown-satteri';
 import {mdastModifiedTime} from "./src/utils/mdast-modified-time";
 import {hastImage} from "./src/utils/hast-image";
+import {hastLink} from "./src/utils/hast-link";
 import {hastTaskList} from "./src/utils/hast-task-list";
 import {hastMermaid} from "./src/utils/hast-mermaid";
+import {htmlFiles} from "./src/utils/html-files";
 import {siteConfig} from "./src/config";
 import {
     buildSitemapI18nConfig,
@@ -22,7 +24,7 @@ const sitemapI18n = buildSitemapI18nConfig();
 // https://astro.build/config
 export default defineConfig({
     site: siteConfig.site,
-    trailingSlash: 'always',
+    trailingSlash: 'never',
     integrations: [
         mdx(),
         sitemap({
@@ -42,6 +44,7 @@ export default defineConfig({
             },
         }),
         icon(),
+        htmlFiles(),
     ],
     markdown: {
         syntaxHighlight: {
@@ -56,7 +59,7 @@ export default defineConfig({
         },
         processor: satteri({
             mdastPlugins: [mdastModifiedTime],
-            hastPlugins: [hastImage, hastTaskList, hastMermaid],
+            hastPlugins: [hastImage, hastLink, hastTaskList, hastMermaid],
         }),
     },
     devToolbar: {

@@ -44,7 +44,7 @@ describe("GEO generators", () => {
         });
         expect(md).toContain("# 你好世界");
         expect(md).toContain("> 第一篇文章");
-        expect(md).toContain("- **URL**: https://example.com/posts/hello/");
+        expect(md).toContain("- **URL**: https://example.com/posts/hello");
         expect(md).toContain("- **Published**: 2026-01-10");
         expect(md).toContain("- **Updated**: 2026-01-12");
         expect(md).toContain("- **Tags**: Astro, GEO");
@@ -65,7 +65,7 @@ describe("GEO generators", () => {
         expect(txt).toContain("# Vuiki");
         expect(txt).toContain("> 测试博客");
         expect(txt).toContain("[English](https://example.com/en/llms.txt)");
-        expect(txt).toContain("[你好世界](https://example.com/posts/hello/) ([Markdown](https://example.com/posts/hello.md))");
+        expect(txt).toContain("[你好世界](https://example.com/posts/hello) ([Markdown](https://example.com/posts/hello.md))");
         expect(txt).toContain("[Full Markdown Corpus](https://example.com/llms-full.txt)");
     });
 

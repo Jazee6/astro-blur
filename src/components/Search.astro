@@ -56,7 +56,8 @@ const t = getMessages(locale);
     const buildResult = (data) => {
         const anchor = document.createElement("a")
         anchor.className = "block rounded-xl px-3 py-2.5 hover:bg-hover focus-visible:bg-hover focus-visible:outline-0 transition-colors"
-        anchor.href = data.url
+        // Pagefind 按 index.html 推导出带斜杠的地址，统一为不带斜杠
+        anchor.href = data.url.replace(/\/$/, "") || "/"
 
         const title = document.createElement("h2")
         title.className = "font-medium truncate"

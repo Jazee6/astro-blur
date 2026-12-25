@@ -85,7 +85,7 @@ imageAlt: 封面图说明     # 可选
 
 ### 独立页面
 
-`src/content/pages/` 下的 Markdown/MDX 文件直接映射为 URL，支持子目录（如 `pages/docs/guide.md` → `/docs/guide/`）：
+`src/content/pages/` 下的 Markdown/MDX 文件直接映射为 URL，支持子目录（如 `pages/docs/guide.md` → `/docs/guide`）：
 
 ```yaml
 ---

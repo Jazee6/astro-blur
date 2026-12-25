@@ -97,7 +97,7 @@ describe("JSON-LD builders", () => {
 
     test("buildBlogPostingNode 包含主实体、图片、关键词、字数与 @id 引用", () => {
         const node = buildBlogPostingNode({
-            url: "https://example.com/posts/hello/",
+            url: "https://example.com/posts/hello",
             headline: "Hello",
             description: "Desc",
             datePublished: new Date("2026-01-01T00:00:00Z"),
@@ -111,8 +111,8 @@ describe("JSON-LD builders", () => {
 
         expect(node).toMatchObject({
             "@type": "BlogPosting",
-            "@id": "https://example.com/posts/hello/#article",
-            mainEntityOfPage: {"@type": "WebPage", "@id": "https://example.com/posts/hello/"},
+            "@id": "https://example.com/posts/hello#article",
+            mainEntityOfPage: {"@type": "WebPage", "@id": "https://example.com/posts/hello"},
             author: {"@id": "https://example.com/#person"},
             publisher: {"@id": "https://example.com/#person"},
             isPartOf: {"@id": "https://example.com/#website"},
@@ -124,7 +124,7 @@ describe("JSON-LD builders", () => {
 
     test("buildProjectsNodes 与 buildBreadcrumbNode 生成合法结构化节点", () => {
         const [page, list] = buildProjectsNodes({
-            url: "https://example.com/projects/",
+            url: "https://example.com/projects",
             name: "Projects",
             description: "Works",
             inLanguage: "en",
@@ -138,7 +138,7 @@ describe("JSON-LD builders", () => {
 
         const bc = buildBreadcrumbNode([
             {name: "Home", url: "https://example.com/"},
-            {name: "Projects", url: "https://example.com/projects/"},
+            {name: "Projects", url: "https://example.com/projects"},
         ]);
         expect(bc["@type"]).toBe("BreadcrumbList");
         expect((bc.itemListElement as unknown[]).length).toBe(2);
@@ -208,9 +208,9 @@ describe("robots.txt, manifest & sitemap helpers", () => {
             locales: {zh: "zh-CN", en: "en"},
         });
 
-        const excluded = new Set(["/en/posts/only-zh/"]);
-        expect(shouldIncludeInSitemap("https://example.com/404/", excluded)).toBe(false);
-        expect(shouldIncludeInSitemap("https://example.com/en/posts/only-zh/", excluded)).toBe(false);
-        expect(shouldIncludeInSitemap("https://example.com/posts/only-zh/", excluded)).toBe(true);
+        const excluded = new Set(["/en/posts/only-zh"]);
+        expect(shouldIncludeInSitemap("https://example.com/404", excluded)).toBe(false);
+        expect(shouldIncludeInSitemap("https://example.com/en/posts/only-zh", excluded)).toBe(false);
+        expect(shouldIncludeInSitemap("https://example.com/posts/only-zh", excluded)).toBe(true);
     });
 });

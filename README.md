@@ -85,7 +85,7 @@ imageAlt: Cover image   # optional
 
 ### Standalone Pages
 
-Markdown/MDX files under `src/content/pages/` map directly to URLs, including subdirectories (`pages/docs/guide.md` → `/docs/guide/`):
+Markdown/MDX files under `src/content/pages/` map directly to URLs, including subdirectories (`pages/docs/guide.md` → `/docs/guide`):
 
 ```yaml
 ---
