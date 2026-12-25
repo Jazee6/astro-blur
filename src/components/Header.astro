@@ -20,63 +20,65 @@ const {locale = getDefaultLocale(), alternates = []} = Astro.props;
 const localeConfig = getLocaleConfig(locale);
 const t = getMessages(locale);
 const showLanguageSwitcher = isMultiLanguage() && alternates.length > 1;
-const navLinks = navBarConfig.links.map((link) => ({
-    name: resolveLocalizedText(link.name, locale),
-    url: localizePath(link.url, locale),
-    target: link.target,
-}));
+const stripSlash = (path: string) => path.replace(/\/+$/, '');
+const currentPath = stripSlash(Astro.url.pathname);
+const navLinks = navBarConfig.links.map((link) => {
+    const url = localizePath(link.url, locale);
+    return {
+        name: resolveLocalizedText(link.name, locale),
+        url,
+        target: link.target,
+        current: stripSlash(url) === currentPath ? 'page' as const : undefined,
+    };
+});
 ---
 
-<header class="fixed h-16 w-full blur-global z-10">
-    <div class="container-global h-full flex items-center">
-        <div class="text-xl font-bold cursor-pointer">
-            <a href={localizePath('/', locale)}>{localeConfig.title}</a>
-        </div>
+<header class="fixed inset-x-0 top-3 z-10">
+    <div class="container-global">
+    <div class="glass-live bg-surface rounded-2xl h-14 pl-5 pr-2.5 flex items-center gap-1">
+        <a class="text-lg font-semibold tracking-tight truncate" href={localizePath('/', locale)}>{localeConfig.title}</a>
 
-        <nav class="ml-auto max-sm:hidden" aria-label={t.mainNav}>
+        <nav class="ml-auto mr-2 flex gap-1 max-sm:hidden" aria-label={t.mainNav}>
             {
                 navLinks.map((link) => (
-                    <a class="ml-8 hover:text-secondary transition-colors" href={link.url}
+                    <a class="rounded-full px-3 py-1.5 text-sm text-muted hover:text-foreground aria-[current]:text-foreground aria-[current]:bg-well transition-colors"
+                       href={link.url} aria-current={link.current}
                        target={link.target} rel={link.target === '_blank' ? 'noopener noreferrer' : undefined}>{link.name}</a>
                 ))
             }
         </nav>
-        <div class="relative ml-auto hidden max-sm:flex">
+        <div class="relative ml-auto flex sm:hidden">
             <button id="menu" class="icon-button" aria-label={t.menu} aria-expanded="false" aria-controls="menu-dropdown">
-                <Icon class="w-6 h-6 m-auto" name="material-symbols:menu-rounded"/>
+                <Icon class="w-5 h-5 m-auto" name="material-symbols:menu-rounded"/>
             </button>
             <nav id="menu-dropdown"
                  aria-label={t.mainNav}
-                 class="absolute top-10 right-0 rounded-xl shadow-xl bg-base hidden origin-top-right transition-[opacity,scale,display] transition-discrete starting:opacity-0 starting:scale-95 [&.hidden]:opacity-0 [&.hidden]:scale-95">
+                 class="absolute top-12 right-0 min-w-40 rounded-2xl p-1.5 shadow-float border border-line bg-overlay hidden origin-top-right transition-[opacity,scale,display] transition-discrete starting:opacity-0 starting:scale-95 [&.hidden]:opacity-0 [&.hidden]:scale-95">
                 {
                     navLinks.map((link) => (
-                        <a class="flex items-center pl-3 pr-2 py-2 first:rounded-t-xl last:rounded-b-xl hover:bg-hover transition-colors whitespace-nowrap"
-                           href={link.url}
+                        <a class="block rounded-xl px-3 py-2 text-muted hover:bg-hover hover:text-foreground aria-[current]:text-foreground aria-[current]:font-medium transition-colors whitespace-nowrap"
+                           href={link.url} aria-current={link.current}
                            target={link.target}
                            rel={link.target === '_blank' ? 'noopener noreferrer' : undefined}>
                             {link.name}
-                            <Icon class="w-6 h-6 ml-auto" name="material-symbols:chevron-right-rounded"/>
                         </a>
                     ))
                 }
             </nav>
         </div>
-        <button id="search" class="ml-4 icon-button" aria-label={t.search}>
-            <Icon class="block w-6 h-6 m-auto" name="material-symbols:search-rounded"/>
+        <button id="search" class="icon-button" aria-label={t.search}>
+            <Icon class="block w-5 h-5 m-auto" name="material-symbols:search-rounded"/>
         </button>
         {showLanguageSwitcher && (
-            <div class="relative ml-2 max-sm:ml-4 flex">
+            <div class="relative flex">
                 <button id="lang-switch" class="icon-button" aria-label={t.switchLanguage} aria-expanded="false" aria-controls="lang-dropdown">
-                    <Icon class="block w-6 h-6 m-auto" name="material-symbols:translate-rounded"/>
+                    <Icon class="block w-5 h-5 m-auto" name="material-symbols:translate-rounded"/>
                 </button>
                 <nav id="lang-dropdown"
                      aria-label={t.switchLanguage}
-                     class="absolute top-10 right-0 min-w-28 rounded-xl shadow-xl bg-base hidden origin-top-right transition-[opacity,scale,display] transition-discrete starting:opacity-0 starting:scale-95 [&.hidden]:opacity-0 [&.hidden]:scale-95">
+                     class="absolute top-12 right-0 min-w-32 rounded-2xl p-1.5 shadow-float border border-line bg-overlay hidden origin-top-right transition-[opacity,scale,display] transition-discrete starting:opacity-0 starting:scale-95 [&.hidden]:opacity-0 [&.hidden]:scale-95">
                     {alternates.map((item) => (
-                        <a class:list={[
-                            "flex items-center px-3 py-2 first:rounded-t-xl last:rounded-b-xl hover:bg-hover transition-colors whitespace-nowrap",
-                            item.locale === locale && "font-bold text-primary bg-hover/60",
-                        ]}
+                        <a class="block rounded-xl px-3 py-2 text-muted hover:bg-hover hover:text-foreground aria-[current]:font-medium aria-[current]:text-foreground transition-colors whitespace-nowrap"
                            href={item.href}
                            hreflang={item.lang}
                            aria-current={item.locale === locale ? "true" : undefined}
@@ -87,11 +89,12 @@ const navLinks = navBarConfig.links.map((link) => ({
                 </nav>
             </div>
         )}
-        <button id="theme" class="ml-2 max-sm:ml-4 icon-button" aria-label={t.themeToggle}>
-            <Icon class="hidden in-data-[theme-mode=system]:block w-6 h-6 m-auto" name="material-symbols:computer-outline-rounded"/>
-            <Icon class="hidden in-data-[theme-mode=light]:block w-6 h-6 m-auto" name="material-symbols:light-mode-outline-rounded"/>
-            <Icon class="hidden in-data-[theme-mode=dark]:block w-6 h-6 m-auto" name="material-symbols:dark-mode-outline-rounded"/>
+        <button id="theme" class="icon-button" aria-label={t.themeToggle}>
+            <Icon class="hidden in-data-[theme-mode=system]:block w-5 h-5 m-auto" name="material-symbols:computer-outline-rounded"/>
+            <Icon class="hidden in-data-[theme-mode=light]:block w-5 h-5 m-auto" name="material-symbols:light-mode-outline-rounded"/>
+            <Icon class="hidden in-data-[theme-mode=dark]:block w-5 h-5 m-auto" name="material-symbols:dark-mode-outline-rounded"/>
         </button>
+    </div>
     </div>
 </header>
 

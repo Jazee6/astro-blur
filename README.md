@@ -4,11 +4,12 @@ A static blog theme built with Astro — posts, standalone pages, friend links, 
 
 English | [中文](./README.zh.md)
 
-![Theme Preview](https://blog-cdn.vuiki.com/2024/07/6e7813e44dad9a35be6c42b2c2e4eb53.webp)
+![Theme Preview](./docs/preview.webp)
 
 ## Features
 
 - **Pure Astro & Static** — Zero React/Vue runtime; ships with neutral demo content and local assets.
+- **Frosted Glass Design** — Neutral-gray glass surfaces over a soft static glow, a floating header, and system fonts only.
 - **Site Search** — [Pagefind](https://pagefind.app/) indexes posts, standalone pages, friend links, and projects.
 - **Reading Experience** — Responsive layout, syntax highlighting, build-time Mermaid diagrams, and collapsible TOC.
 - **Tags & SEO** — Case-insensitive paginated tags, OpenGraph, Sitemap, summary-only RSS, and Web App Manifest.
@@ -48,6 +49,10 @@ src/
 ```
 
 ## Guide
+
+### Appearance
+
+All colors are CSS variables in the `.light` / `.dark` blocks of `src/global.css`: `--canvas` and `--glow-1..3` (page backdrop), `--surface` / `--line` (glass cards), `--foreground` / `--muted` (text). Upgrading from 2.x? See the variable mapping in the [v3.0.0 release notes](https://github.com/Jazee6/astro-blur/releases/tag/v3.0.0).
 
 ### Configuration & Comments
 

@@ -1,5 +1,6 @@
 ---
-import {getTitle} from "../../utils";
+import {Icon} from "astro-icon/components";
+import {formatDate, getTitle} from "../../utils";
 import {normalizeTag} from "../../utils/tags";
 import {
     buildLocaleLinks,
@@ -109,29 +110,32 @@ const jsonLdNodes = [
 >
     <Toc slot="aside" headings={headings} lang={lang} locale={locale}/>
     <div class='flex flex-col gap-4 grow min-w-0'>
-        <article class="article base-card grow" data-pagefind-body data-pagefind-meta={lang && `lang:${lang}`}>
+        <article class="base-card sm:p-8 lg:p-10" data-pagefind-body data-pagefind-meta={lang && `lang:${lang}`}>
+            <div class="article">
             {isFallback && <FallbackNotice locale={locale}/>}
-            <h1 lang={lang}>{data.title}</h1>
-
-            <div class="flex gap-2 not-prose flex-wrap">
-                <Badge icon="material-symbols:calendar-today-rounded">
-                    <time datetime={data.pubDate.toISOString()} title={t.publishedOn}>
-                        {data.pubDate.toLocaleDateString(localeConfig.lang)}
+            <header class="not-prose mb-8 flex flex-col gap-4">
+                <h1 class="text-3xl sm:text-4xl font-semibold leading-tight tracking-tight text-balance text-foreground" lang={lang}>{data.title}</h1>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
+                    <time datetime={data.pubDate.toISOString()} title={t.publishedOn} data-pagefind-ignore>
+                        {formatDate(data.pubDate, localeConfig.lang)}
                     </time>
-                </Badge>
-                {showUpdatedDate && lastModifiedDate && (
-                    <Badge icon="material-symbols:edit-calendar-rounded">
-                        <time datetime={lastModifiedDate.toISOString()} title={t.updatedOn}>
-                            {lastModifiedDate.toLocaleDateString(localeConfig.lang)}
-                        </time>
-                    </Badge>
-                )}
-                {data.tags.map(tag => (
-                        <a href={localizePath(`/tags/${encodeURIComponent(normalizeTag(tag))}`, locale)}>
-                            <Badge icon="material-symbols:tag-rounded">{tag}</Badge>
-                        </a>
-                ))}
-            </div>
+                    {showUpdatedDate && lastModifiedDate && (
+                        <span class="inline-flex items-center gap-1" title={t.updatedOn} data-pagefind-ignore>
+                            <Icon class="w-4 h-4" name="material-symbols:edit-rounded" aria-hidden="true"/>
+                            <time datetime={lastModifiedDate.toISOString()}>
+                                {formatDate(lastModifiedDate, localeConfig.lang)}
+                            </time>
+                        </span>
+                    )}
+                    {data.tags.length > 0 && (
+                        <div class="flex flex-wrap gap-2">
+                            {data.tags.map(tag => (
+                                <Badge href={localizePath(`/tags/${encodeURIComponent(normalizeTag(tag))}`, locale)}>#{tag}</Badge>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </header>
 
             <MobileToc headings={headings} lang={lang} locale={locale}/>
 
@@ -140,23 +144,24 @@ const jsonLdNodes = [
                         <Content/>
                     </div>
             ) : <Content/>}
+            </div>
         </article>
 
         {(prev || next) && (
                 <nav class="flex gap-4" aria-label={t.postNav}>
                     {prev ? (
                                     <a href={localizePath(`/posts/${prev.canonicalId}`, locale)}
-                                       class="flex-1 min-w-0 card p-3">
-                                        <p class="text-secondary text-sm mb-1">{t.previousPost}</p>
-                                        <p class="font-bold truncate" lang={contentLang(prev.articleLang, localeConfig.lang)}>{prev.entry.data.title}</p>
+                                       class="flex-1 min-w-0 card p-5">
+                                        <p class="text-muted text-sm mb-1">{t.previousPost}</p>
+                                        <p class="font-medium truncate" lang={contentLang(prev.articleLang, localeConfig.lang)}>{prev.entry.data.title}</p>
                                     </a>
                         ) :
                             <div class="flex-1"/>}
                     {next ? (
                                     <a href={localizePath(`/posts/${next.canonicalId}`, locale)}
-                                       class="flex-1 min-w-0 card p-3 text-right">
-                                        <p class="text-secondary text-sm mb-1">{t.nextPost}</p>
-                                        <p class="font-bold truncate" lang={contentLang(next.articleLang, localeConfig.lang)}>{next.entry.data.title}</p>
+                                       class="flex-1 min-w-0 card p-5 text-right">
+                                        <p class="text-muted text-sm mb-1">{t.nextPost}</p>
+                                        <p class="font-medium truncate" lang={contentLang(next.articleLang, localeConfig.lang)}>{next.entry.data.title}</p>
                                     </a>
                         ) :
                             <div class="flex-1"/>}
@@ -165,16 +170,16 @@ const jsonLdNodes = [
 
         {relatedPosts.length > 0 && (
                 <section class="flex flex-col gap-2" aria-labelledby="related-posts-heading">
-                    <h2 id="related-posts-heading" class="text-sm font-bold text-secondary px-1">{t.relatedPosts}</h2>
+                    <h2 id="related-posts-heading" class="mt-4 text-sm font-medium text-muted px-1">{t.relatedPosts}</h2>
                     <ul class="grid sm:grid-cols-3 grid-cols-1 gap-4">
                         {relatedPosts.map(rel => (
                             <li>
                                 <a href={localizePath(`/posts/${rel.canonicalId}`, locale)}
-                                   class="card p-3 flex flex-col gap-1 h-full">
-                                    <p class="font-bold line-clamp-1" lang={contentLang(rel.articleLang, localeConfig.lang)}>
+                                   class="card p-5 flex flex-col gap-1 h-full">
+                                    <p class="font-medium line-clamp-1" lang={contentLang(rel.articleLang, localeConfig.lang)}>
                                         {rel.entry.data.title}
                                     </p>
-                                    <p class="text-secondary text-sm line-clamp-2" lang={contentLang(rel.articleLang, localeConfig.lang)}>
+                                    <p class="text-muted text-sm line-clamp-2" lang={contentLang(rel.articleLang, localeConfig.lang)}>
                                         {rel.entry.data.description}
                                     </p>
                                 </a>

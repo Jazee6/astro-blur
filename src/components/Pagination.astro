@@ -47,16 +47,16 @@ const getUrl = (page: number) => {
 <nav aria-label={t.pagination} class:list={[className, 'flex gap-2']}>
     {page.url.prev ? (
             <a href={page.url.prev} rel="prev" aria-label={t.previousPage}
-               class="block p-2 rounded-xl bg-base hover:bg-hover cursor-pointer transition-colors">
-                <Icon class="w-8 h-8" name="material-symbols:chevron-left-rounded"/>
+               class="block p-2.5 rounded-xl glass hover:bg-hover cursor-pointer transition-colors">
+                <Icon class="w-5 h-5" name="material-symbols:chevron-left-rounded"/>
             </a>
     ) : (
-            <span class="block p-2 rounded-xl bg-base text-secondary" aria-hidden="true">
-                <Icon class="w-8 h-8" name="material-symbols:chevron-left-rounded"/>
+            <span class="block p-2.5 rounded-xl glass text-muted" aria-hidden="true">
+                <Icon class="w-5 h-5" name="material-symbols:chevron-left-rounded"/>
             </span>
     )}
 
-    <div class="flex rounded-xl bg-base font-bold">
+    <div class="flex rounded-xl glass text-sm font-medium">
         {
             pages.map(p => {
                 if (p === -1) {
@@ -67,14 +67,14 @@ const getUrl = (page: number) => {
                 if (p === page.currentPage) {
                     return (
                             <a href={getUrl(p)} aria-current="page"
-                               class="flex items-center justify-center w-12 rounded-xl bg-hover active:bg-active">
+                               class="flex items-center justify-center w-10 rounded-xl bg-hover active:bg-active">
                                 {p}
                             </a>
                     )
                 }
                 return (
                         <a href={getUrl(p)}
-                           class="flex items-center justify-center w-12 rounded-xl transition-colors hover:bg-hover active:bg-active">
+                           class="flex items-center justify-center w-10 rounded-xl transition-colors hover:bg-hover active:bg-active">
                             {p}
                         </a>
                 )
@@ -84,12 +84,12 @@ const getUrl = (page: number) => {
 
     {page.url.next ? (
             <a href={page.url.next} rel="next" aria-label={t.nextPage}
-               class="block p-2 rounded-xl bg-base hover:bg-hover cursor-pointer transition-colors">
-                <Icon class="w-8 h-8" name="material-symbols:chevron-right-rounded"/>
+               class="block p-2.5 rounded-xl glass hover:bg-hover cursor-pointer transition-colors">
+                <Icon class="w-5 h-5" name="material-symbols:chevron-right-rounded"/>
             </a>
     ) : (
-            <span class="block p-2 rounded-xl bg-base text-secondary" aria-hidden="true">
-                <Icon class="w-8 h-8" name="material-symbols:chevron-right-rounded"/>
+            <span class="block p-2.5 rounded-xl glass text-muted" aria-hidden="true">
+                <Icon class="w-5 h-5" name="material-symbols:chevron-right-rounded"/>
             </span>
     )}
 </nav>

@@ -4,11 +4,12 @@
 
 [English](./README.md) | 中文
 
-![Theme Preview](https://blog-cdn.vuiki.com/2024/07/6e7813e44dad9a35be6c42b2c2e4eb53.webp)
+![Theme Preview](./docs/preview.webp)
 
 ## 特性
 
 - **纯静态 Astro** — 无 React/Vue 运行时，内置中性演示内容与本地资源。
+- **毛玻璃设计** — 中性灰玻璃卡片叠在柔和的静态光晕上，搭配悬浮顶栏，只使用系统字体。
 - **站内搜索** — 集成 [Pagefind](https://pagefind.app/)，索引文章、独立页面、友链与项目。
 - **阅读体验** — 响应式布局、代码高亮、构建期 Mermaid 图与可折叠目录。
 - **标签与 SEO** — 大小写不敏感的分页标签、OpenGraph、Sitemap、摘要 RSS 与 Web App Manifest。
@@ -48,6 +49,10 @@ src/
 ```
 
 ## 使用指南
+
+### 外观
+
+所有颜色都是 `src/global.css` 中 `.light` / `.dark` 里的 CSS 变量：`--canvas` 与 `--glow-1..3`（页面底层）、`--surface` / `--line`（玻璃卡片）、`--foreground` / `--muted`（文字）。从 2.x 升级请参考 [v3.0.0 发布说明](https://github.com/Jazee6/astro-blur/releases/tag/v3.0.0)中的变量对照表。
 
 ### 配置与评论
 

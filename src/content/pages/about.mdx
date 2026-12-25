@@ -15,7 +15,7 @@ import {resolveLocalizedText} from '../../utils/i18n'
                    target={isHttp ? "_blank" : undefined}
                    rel={isHttp ? "me noopener noreferrer" : undefined}
                    aria-label={resolveLocalizedText(link.label, 'zh')}>
-                    <Icon class="w-8 h-8 hover:text-secondary transition-colors" name={link.icon}/>
+                    <Icon class="w-8 h-8 hover:text-muted transition-colors" name={link.icon}/>
                 </a>
             );
         })

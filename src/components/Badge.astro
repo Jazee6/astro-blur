@@ -1,13 +1,8 @@
 ---
-import {Icon} from "astro-icon/components";
 interface Props {
-    icon?: string
+    href: string
 }
 
-const {icon} = Astro.props
+const {href} = Astro.props
 ---
-<div class="badge">
-    {icon &&
-            <Icon class="w-6 h-6 mr-1" name={icon}/>}
-    <slot/>
-</div>
+<a class="badge" href={href}><slot/></a>

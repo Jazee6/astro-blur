@@ -1,5 +1,6 @@
 ---
 import PageLayout from "../../layouts/PageLayout.astro";
+import PageHeader from "../PageHeader.astro";
 import {getTitle} from "../../utils";
 import {getCollection} from "astro:content";
 import {
@@ -53,24 +54,24 @@ const jsonLdNodes = [
     alternates={alternates}
     jsonLdNodes={jsonLdNodes}
 >
-    <h1 class="sr-only">{t.links}</h1>
+    <PageHeader title={t.links} description={t.linksDescription}/>
     <ul data-pagefind-body class="grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-4">
         {data.map(({title, description, url, avatar}, index) => (
                 <li>
-                    <a href={url} target="_blank" rel="noopener noreferrer" class="flex h-24 card p-2">
+                    <a href={url} target="_blank" rel="noopener noreferrer" class="card flex items-center gap-4 h-full p-5">
                         <img
                             src={avatar}
                             alt={title}
-                            width="80"
-                            height="80"
+                            width="56"
+                            height="56"
                             loading={index === 0 ? "eager" : "lazy"}
                             fetchpriority={index === 0 ? "high" : undefined}
                             decoding="async"
-                            class="w-20 h-20 object-cover rounded-full shrink-0"
+                            class="w-14 h-14 object-cover rounded-full shrink-0 dark:brightness-90"
                         />
-                        <div class="ml-4">
-                            <h2 class="font-bold text-xl line-clamp-1">{title}</h2>
-                            <p class="line-clamp-2">{description}</p>
+                        <div class="min-w-0">
+                            <h2 class="text-lg font-semibold tracking-tight truncate">{title}</h2>
+                            <p class="text-sm text-muted leading-relaxed line-clamp-2">{description}</p>
                         </div>
                     </a>
                 </li>

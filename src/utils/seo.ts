@@ -359,7 +359,7 @@ export function buildWebManifest(config: SiteConfig = siteConfig): Record<string
         start_url: ".",
         display: "standalone",
         background_color: custom?.backgroundColor ?? "#f5f5f5",
-        theme_color: custom?.themeColor ?? "#f5f5f5",
+        theme_color: custom?.themeColor ?? "#f0f0f0",
         description: config.description,
         icons: custom?.icons ?? [
             {

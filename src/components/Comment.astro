@@ -14,10 +14,10 @@ const localeConfig = getLocaleConfig(locale);
 ---
 
 {siteConfig.twikooUri && (
-    <div class="bg-base rounded-xl px-6 pt-2 pb-4 mt-4">
+    <div class="base-card sm:px-8">
         <div
             id="comment"
-            class="h-64 animate-pulse bg-back rounded-xl mt-2"
+            class="h-64 animate-pulse bg-well rounded-xl"
             role="status"
             aria-label={t.commentsLoading}
             data-twikoo-uri={siteConfig.twikooUri}
@@ -43,14 +43,14 @@ const localeConfig = getLocaleConfig(locale);
 
         const markUnavailable = (error: unknown) => {
             console.error("Failed to load Twikoo comments:", error);
-            container.classList.remove("h-64", "animate-pulse", "bg-back");
+            container.classList.remove("h-64", "animate-pulse", "bg-well");
             container.removeAttribute("aria-label");
             container.textContent = container.dataset.unavailable ?? "";
         };
 
         const markAvailable = () => {
             // 评论渲染后移除骨架占位样式，避免长评论区被固定高度裁剪
-            container.classList.remove("h-64", "animate-pulse", "bg-back");
+            container.classList.remove("h-64", "animate-pulse", "bg-well");
             container.classList.add("animate-fade-in");
             container.removeAttribute("role");
             container.removeAttribute("aria-label");

@@ -16,8 +16,8 @@ const items = getTocHeadings(headings);
 
 <!-- 左侧栏（≥md，由 MainLayout 的 aside 提供定位）：裸列表目录，sticky 跟随滚动，超高时内部滚动 -->
 {items.length > 0 && (
-    <nav class="relative base-card" aria-label={t.toc} data-toc style="--toc-fade-bg: rgb(var(--color-base));">
-        <div class="toc-scroll overflow-y-auto max-h-[calc(100vh-6.5rem)]">
+    <nav class="relative base-card overflow-hidden" aria-label={t.toc} data-toc style="--toc-fade-bg: var(--overlay);">
+        <div class="toc-scroll overflow-y-auto max-h-[calc(100vh-9.5rem)]">
             <div class="toc-track">
                 <div class="toc-indicator" aria-hidden="true"></div>
                 <ul class="toc-list">
@@ -25,7 +25,7 @@ const items = getTocHeadings(headings);
                         <li class="toc-item" data-slug={h.slug} data-active="false">
                             <a
                                     class:list={[
-                                        'toc-link block py-1 pr-2 text-sm leading-6 line-clamp-1 text-secondary hover:text-primary transition-colors',
+                                        'toc-link block truncate py-1 pr-2 text-sm leading-6 text-muted hover:text-foreground transition-colors',
                                         h.depth === 3 ? 'pl-8' : 'pl-4',
                                     ]}
                                     href={`#${h.slug}`}
@@ -61,9 +61,9 @@ const items = getTocHeadings(headings);
         left: 0;
         top: 0;
         bottom: 0;
-        width: 4px;
+        width: 2px;
         border-radius: 2px;
-        background: rgb(var(--color-hover));
+        background: var(--hover);
     }
 
     /* 激活区间的 primary 色指示条，随区间平移/伸缩 */
@@ -71,10 +71,10 @@ const items = getTocHeadings(headings);
         position: absolute;
         left: 0;
         top: 0;
-        width: 4px;
+        width: 2px;
         height: 0;
         border-radius: 9999px;
-        background: rgb(var(--color-primary));
+        background: var(--foreground);
     }
 
     .toc-track[data-ready] .toc-indicator {
@@ -83,7 +83,7 @@ const items = getTocHeadings(headings);
     }
 
     .toc-item[data-active='true'] a {
-        color: rgb(var(--color-primary));
+        color: var(--foreground);
     }
 
     /* 隐藏滚动条（仍可滚动） */

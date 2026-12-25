@@ -1,4 +1,6 @@
 ---
+import {Icon} from "astro-icon/components";
+import {formatDate} from "../utils";
 import type {LocalizedPost} from "../utils/posts";
 import {contentLang, getLocaleConfig, localizePath} from "../utils/i18n";
 
@@ -13,23 +15,20 @@ const lang = contentLang(articleLang, localeConfig.lang);
 ---
 
 <li>
-    <a class="relative h-36 card p-4 flex flex-col overflow-hidden"
+    <a class="card flex flex-col gap-2 p-5 sm:p-6"
        href={localizePath(`/posts/${canonicalId}`, locale)}>
-        {entry.data.pinned && (
-            <div
-                class="absolute top-0 right-0 w-0 h-0 border-t-[28px] border-t-primary border-l-[28px] border-l-transparent rounded-tr-xl z-10 pointer-events-none"
-                aria-hidden="true"
-            />
-        )}
-        <h2 class="text-xl font-bold line-clamp-1" lang={lang}>
+        <h2 class="text-xl font-semibold tracking-tight text-balance line-clamp-2" lang={lang}>
             {entry.data.title}
         </h2>
-        <p class="line-clamp-2" lang={lang}>
+        <p class="text-muted leading-relaxed line-clamp-2" lang={lang}>
             {entry.data.description}
         </p>
-        <div class="mt-auto flex items-center">
-            <time class="ml-auto" datetime={entry.data.pubDate.toISOString()}>
-                {entry.data.pubDate.toLocaleDateString(localeConfig.lang)}
+        <div class="mt-1 flex items-center gap-1.5 text-sm text-muted">
+            {entry.data.pinned && (
+                <Icon class="w-4 h-4 -ml-0.5 text-foreground" name="material-symbols:keep-rounded" aria-hidden="true"/>
+            )}
+            <time datetime={entry.data.pubDate.toISOString()}>
+                {formatDate(entry.data.pubDate, localeConfig.lang)}
             </time>
         </div>
     </a>

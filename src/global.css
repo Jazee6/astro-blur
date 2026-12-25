@@ -20,38 +20,53 @@
 }
 
 @theme inline {
-    --color-base: rgb(var(--color-base));
-    --color-back: rgb(var(--color-back));
-    --color-primary: rgb(var(--color-primary));
-    --color-secondary: rgb(var(--color-secondary));
-    --color-hover: rgb(var(--color-hover));
-    --color-active: rgb(var(--color-active));
+    --color-canvas: var(--canvas);
+    --color-surface: var(--surface);
+    --color-surface-hover: var(--surface-hover);
+    --color-overlay: var(--overlay);
+    --color-well: var(--well);
+    --color-line: var(--line);
+    --color-foreground: var(--foreground);
+    --color-muted: var(--muted);
+    --color-hover: var(--hover);
+    --color-active: var(--active);
+    --shadow-glass: var(--glass-shadow);
+    --shadow-float: var(--float-shadow);
 }
 
 @utility container-global {
-    @apply mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl;
+    @apply mx-auto w-full px-4 sm:px-6 lg:px-8 max-w-[68rem];
+}
+
+/* 静态玻璃：底层光晕本身已经是模糊的，卡片只需半透明即可，不逐个做实时背景模糊 */
+@utility glass {
+    @apply bg-surface border border-line shadow-glass;
+}
+
+/* 实时玻璃：仅用于内容会从其下方滚过的浮层（顶栏、搜索） */
+@utility glass-live {
+    @apply border border-line shadow-glass backdrop-blur-[20px] backdrop-saturate-180;
 }
 
 @utility base-card {
-    @apply bg-base rounded-xl p-4;
-}
-
-@utility article {
-    @apply prose prose-neutral dark:prose-invert max-w-none
-    prose-img:rounded-xl prose-img:max-h-screen prose-pre:wrap-break-word prose-pre:whitespace-pre-wrap
-    prose-h2:scroll-my-20 prose-h3:scroll-my-20;
-}
-
-@utility blur-global {
-    @apply backdrop-blur-[20px] backdrop-saturate-180;
+    @apply glass rounded-2xl p-5;
 }
 
 @utility card {
-    @apply bg-base rounded-xl hover:ring-3 ring-primary transition-shadow;
+    @apply glass rounded-2xl transition-colors hover:bg-surface-hover;
+}
+
+@utility article {
+    @apply prose prose-neutral dark:prose-invert max-w-none text-[1.0625rem] leading-[1.8]
+    prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-balance
+    prose-h2:scroll-mt-28 prose-h3:scroll-mt-28 prose-h2:text-2xl prose-h3:text-lg
+    prose-a:font-normal prose-a:underline-offset-4 prose-a:decoration-muted/50 hover:prose-a:decoration-foreground prose-a:transition-colors
+    prose-img:rounded-xl prose-img:max-h-screen prose-pre:rounded-xl prose-pre:wrap-break-word prose-pre:whitespace-pre-wrap
+    prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:text-muted prose-blockquote:border-l-2;
 }
 
 @utility icon-button {
-    @apply w-8 h-8 hover:bg-hover transition-colors rounded-full cursor-pointer;
+    @apply w-9 h-9 flex items-center justify-center hover:bg-hover transition-colors rounded-full cursor-pointer;
 }
 
 /* <details> 展开/收起的高度动画；仅在支持对 auto 插值的浏览器启用，其余照常瞬时开合 */
@@ -73,7 +88,7 @@
 }
 
 @utility badge {
-    @apply bg-back rounded-xl transition-colors px-2 py-1 flex items-center font-bold hover:bg-hover;
+    @apply inline-flex items-center gap-1 rounded-full bg-well px-3 py-1 text-sm text-muted hover:bg-hover hover:text-foreground transition-colors;
 }
 
 @layer base {
@@ -82,29 +97,65 @@
     }
 
     html {
-        @apply scroll-smooth
+        @apply scroll-smooth bg-canvas scrollbar-gutter-stable scrollbar-thumb-muted/40 scrollbar-track-transparent
     }
 
     body {
-        @apply flex flex-col text-primary bg-back
+        @apply flex flex-col text-foreground antialiased
+    }
+
+    /* 页面底层的中性灰光晕：固定不动的静态渐变，玻璃材质的层次由它提供。
+       右侧光晕在到达页面右缘前就已收尽：透明的滚动条轨道只会透出 canvas 纯色，触边会露出接缝 */
+    body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(60rem 40rem at 8% -5%, var(--glow-1), transparent 70%),
+        radial-gradient(38rem 48rem at calc(100% - 27rem) 30%, var(--glow-2), transparent 70%),
+        radial-gradient(55rem 40rem at 25% 105%, var(--glow-3), transparent 70%);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--foreground);
+        outline-offset: 2px;
     }
 
     .light {
-        --color-base: 255 255 255;
-        --color-back: 245 245 245;
-        --color-primary: 10 10 10;
-        --color-secondary: 115 115 115;
-        --color-hover: 229 229 229;
-        --color-active: 212 212 212;
+        --canvas: #f0f0f0;
+        --glow-1: #ffffff;
+        --glow-2: #dfdfdf;
+        --glow-3: #e4e4e4;
+        --surface: rgb(255 255 255 / 0.62);
+        --surface-hover: rgb(255 255 255 / 0.9);
+        --overlay: #fcfcfc;
+        --well: rgb(0 0 0 / 0.05);
+        --line: rgb(255 255 255 / 0.85);
+        --foreground: #0f0f0f;
+        --muted: #595959;
+        --hover: rgb(0 0 0 / 0.07);
+        --active: rgb(0 0 0 / 0.12);
+        --glass-shadow: 0 0 0 1px rgb(0 0 0 / 0.03), 0 8px 24px -16px rgb(0 0 0 / 0.18);
+        --float-shadow: 0 0 0 1px rgb(0 0 0 / 0.05), 0 20px 48px -16px rgb(0 0 0 / 0.3);
     }
 
     .dark {
-        --color-base: 38 38 38;
-        --color-back: 23 23 23;
-        --color-primary: 250 250 250;
-        --color-secondary: 115 115 115;
-        --color-hover: 82 82 82;
-        --color-active: 64 64 64;
+        --canvas: #111111;
+        --glow-1: #2b2b2b;
+        --glow-2: #242424;
+        --glow-3: #1e1e1e;
+        --surface: rgb(255 255 255 / 0.05);
+        --surface-hover: rgb(255 255 255 / 0.09);
+        --overlay: #222222;
+        --well: rgb(255 255 255 / 0.07);
+        --line: rgb(255 255 255 / 0.09);
+        --foreground: #f5f5f5;
+        --muted: #b0b0b0;
+        --hover: rgb(255 255 255 / 0.1);
+        --active: rgb(255 255 255 / 0.16);
+        --glass-shadow: 0 8px 24px -16px rgb(0 0 0 / 0.6);
+        --float-shadow: 0 20px 48px -16px rgb(0 0 0 / 0.8);
     }
 
     /* 切换主题的那一帧内禁用所有过渡，避免悬停类元素的颜色过渡与整页淡化叠加或分批换色 */
@@ -173,9 +224,36 @@
     @apply z-50 rounded-xl
 }
 
-/* 亮色主题：代码块用 back 底色，与白色卡片（base）区分 */
+.article > :last-child {
+    margin-bottom: 0;
+}
+
+/* 正文细节：去掉 typography 插件给行内代码加的反引号、给引用块加的引号 */
+.article :not(pre) > code {
+    @apply rounded-md bg-well px-1.5 py-0.5 font-normal;
+}
+
+.article :not(pre) > code::before,
+.article :not(pre) > code::after,
+.article blockquote p::before,
+.article blockquote p::after {
+    content: none;
+}
+
+/* 任务列表已有复选框，不再显示项目符号 */
+.article li:has(> input[type='checkbox'], > p > input[type='checkbox']) {
+    list-style: none;
+    margin-inline-start: -1.25em;
+}
+
+.article input[type='checkbox'] {
+    accent-color: var(--foreground);
+    margin-inline-end: 0.35em;
+}
+
+/* 代码块用凹陷底色，与玻璃卡片区分 */
 html:not(.dark) .astro-code {
-    background-color: rgb(var(--color-back)) !important;
+    background-color: var(--well) !important;
 }
 
 html.dark .astro-code,
@@ -187,11 +265,15 @@ html.dark .astro-code span {
     --shiki-dark-text-decoration: unset;
 
     color: var(--shiki-dark) !important;
-    background-color: var(--shiki-dark-bg) !important;
+    background-color: transparent !important;
     /* Optional, if you also want font styles */
     font-style: var(--shiki-dark-font-style) !important;
     font-weight: var(--shiki-dark-font-weight) !important;
     text-decoration: var(--shiki-dark-text-decoration) !important;
+}
+
+html.dark .astro-code {
+    background-color: rgb(0 0 0 / 0.3) !important;
 }
 
 .mermaid-diagram {
