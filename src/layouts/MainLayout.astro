@@ -5,36 +5,44 @@ import BaseLayout from "./BaseLayout.astro";
 import {getDefaultLocale, getLocaleConfig, resolveLocalizedText} from "../utils/i18n";
 import type {ComponentProps} from "astro/types";
 
-type Props = ComponentProps<typeof BaseLayout>
+type Props = ComponentProps<typeof BaseLayout> & {
+    /** 小屏是否显示侧栏内容（置于列表上方）；仅首页第一页的作者卡需要 */
+    asideOnMobile?: boolean;
+}
 
-const locale = Astro.props.locale ?? getDefaultLocale();
+const {asideOnMobile = false, ...baseProps} = Astro.props;
+const locale = baseProps.locale ?? getDefaultLocale();
 const localeConfig = getLocaleConfig(locale);
 ---
-<BaseLayout {...Astro.props} locale={locale}>
+<BaseLayout {...baseProps} locale={locale}>
     <Fragment slot="head">
         <slot name="head"/>
     </Fragment>
-    <main class="mt-18 mb-4">
-        <div class="container-global flex items-start">
-            <aside class="basis-[16rem] shrink-0 max-md:hidden sticky top-18 mr-4">
+    <main class="mt-22 mb-4">
+        <div class="container-global flex flex-col gap-4 md:flex-row md:items-start">
+            <aside class:list={["w-full md:w-60 shrink-0 md:sticky md:top-22", !asideOnMobile && "max-md:hidden"]}>
                 <slot name="aside">
-                    <div class="base-card flex flex-col">
+                    <div class="base-card flex items-center gap-4 md:flex-col md:items-start">
                         <img src={siteConfig.avatar} alt={localeConfig.author}
-                             width="224" height="224" fetchpriority="high" decoding="async"
-                             class="w-56 h-56 rounded-full dark:brightness-75"/>
-                        <div class="text-center font-bold text-xl mt-4">
-                            {localeConfig.author}
+                             width="64" height="64" fetchpriority="high" decoding="async"
+                             class="w-14 h-14 md:w-16 md:h-16 rounded-full shrink-0 dark:brightness-90"/>
+                        <div class="min-w-0 grow">
+                            <div class="font-semibold text-lg tracking-tight">{localeConfig.author}</div>
+                            {localeConfig.authorBio && (
+                                <p class="text-sm text-muted leading-relaxed">{localeConfig.authorBio}</p>
+                            )}
                         </div>
-                        <div class="flex self-center mt-2 gap-2">
+                        <div class="flex gap-1 md:-ml-2 md:-mb-1">
                             {
                                 socialLinks.map((link) => {
                                     const isHttp = /^https?:\/\//i.test(link.url);
                                     return (
                                         <a href={link.url}
+                                           class="icon-button text-muted hover:text-foreground"
                                            target={isHttp ? "_blank" : undefined}
                                            rel={isHttp ? "me noopener noreferrer" : undefined}
                                            aria-label={resolveLocalizedText(link.label, locale)}>
-                                            <Icon class="w-8 h-8 hover:text-secondary transition-colors" name={link.icon}/>
+                                            <Icon class="w-5 h-5" name={link.icon}/>
                                         </a>
                                     );
                                 })

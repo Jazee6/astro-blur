@@ -53,8 +53,9 @@ const jsonLdNodes = [
     nextUrl={page.url.next}
     jsonLdNodes={jsonLdNodes}
     enableAutoRedirect={enableAutoRedirect}
+    asideOnMobile={isFirstPage}
 >
-    <div class="grow">
+    <div class="grow min-w-0">
         <h1 class="sr-only">{localeConfig.title}</h1>
         <ul class="flex flex-col gap-4">
             {

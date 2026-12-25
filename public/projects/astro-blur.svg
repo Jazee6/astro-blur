@@ -1,36 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
-  <rect width="1280" height="720" fill="#f5f5f5"/>
-  <!-- Top nav -->
-  <rect width="1280" height="72" fill="#ffffff" fill-opacity="0.88"/>
-  <rect x="64" y="26" width="128" height="20" rx="6" fill="#171717"/>
-  <rect x="940" y="28" width="64" height="16" rx="5" fill="#737373"/>
-  <rect x="1028" y="28" width="52" height="16" rx="5" fill="#737373"/>
-  <rect x="1104" y="28" width="56" height="16" rx="5" fill="#737373"/>
-  <circle cx="1200" cy="36" r="12" fill="#e5e5e5"/>
-
-  <!-- Sidebar card -->
-  <rect x="64" y="108" width="260" height="330" rx="20" fill="#ffffff"/>
-  <circle cx="194" cy="214" r="76" fill="#e5e5e5"/>
-  <rect x="134" y="316" width="120" height="20" rx="6" fill="#171717"/>
-  <circle cx="174" cy="372" r="14" fill="#d4d4d4"/>
-  <circle cx="214" cy="372" r="14" fill="#d4d4d4"/>
-
+  <defs>
+    <radialGradient id="a" cx="0.08" cy="0" r="0.6"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="b" cx="1" cy="0.3" r="0.55"><stop stop-color="#d6d6d6"/><stop offset="1" stop-color="#d6d6d6" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="#ededed"/>
+  <rect width="1280" height="720" fill="url(#a)"/>
+  <rect width="1280" height="720" fill="url(#b)"/>
+  <!-- Floating header -->
+  <rect x="160" y="28" width="960" height="68" rx="20" fill="#ffffff" fill-opacity="0.72" stroke="#ffffff"/>
+  <rect x="188" y="52" width="120" height="20" rx="6" fill="#171717"/>
+  <rect x="852" y="55" width="60" height="14" rx="5" fill="#737373"/>
+  <rect x="936" y="55" width="48" height="14" rx="5" fill="#737373"/>
+  <rect x="1008" y="55" width="52" height="14" rx="5" fill="#737373"/>
+  <circle cx="1088" cy="62" r="9" fill="#c4c4c4"/>
+  <!-- Author card -->
+  <rect x="160" y="116" width="216" height="236" rx="20" fill="#ffffff" fill-opacity="0.72" stroke="#ffffff"/>
+  <circle cx="218" cy="174" r="30" fill="#d4d4d4"/>
+  <rect x="188" y="226" width="108" height="18" rx="6" fill="#171717"/>
+  <rect x="188" y="260" width="156" height="12" rx="5" fill="#a3a3a3"/>
+  <rect x="188" y="282" width="112" height="12" rx="5" fill="#c4c4c4"/>
+  <circle cx="198" cy="322" r="10" fill="#c4c4c4"/>
   <!-- Post cards -->
-  <rect x="356" y="108" width="860" height="164" rx="20" fill="#ffffff"/>
-  <rect x="392" y="140" width="380" height="24" rx="6" fill="#171717"/>
-  <rect x="392" y="180" width="640" height="14" rx="5" fill="#a3a3a3"/>
-  <rect x="392" y="206" width="480" height="14" rx="5" fill="#d4d4d4"/>
-  <rect x="1088" y="236" width="92" height="12" rx="4" fill="#d4d4d4"/>
-
-  <rect x="356" y="296" width="860" height="164" rx="20" fill="#ffffff"/>
-  <rect x="392" y="328" width="440" height="24" rx="6" fill="#171717"/>
-  <rect x="392" y="368" width="680" height="14" rx="5" fill="#a3a3a3"/>
-  <rect x="392" y="394" width="520" height="14" rx="5" fill="#d4d4d4"/>
-  <rect x="1088" y="424" width="92" height="12" rx="4" fill="#d4d4d4"/>
-
-  <rect x="356" y="484" width="860" height="164" rx="20" fill="#ffffff"/>
-  <rect x="392" y="516" width="320" height="24" rx="6" fill="#171717"/>
-  <rect x="392" y="556" width="600" height="14" rx="5" fill="#a3a3a3"/>
-  <rect x="392" y="582" width="420" height="14" rx="5" fill="#d4d4d4"/>
-  <rect x="1088" y="612" width="92" height="12" rx="4" fill="#d4d4d4"/>
+  <rect x="396" y="116" width="724" height="152" rx="20" fill="#ffffff" fill-opacity="0.72" stroke="#ffffff"/>
+  <rect x="428" y="148" width="320" height="22" rx="6" fill="#171717"/>
+  <rect x="428" y="186" width="560" height="13" rx="5" fill="#a3a3a3"/>
+  <rect x="428" y="222" width="96" height="11" rx="4" fill="#c4c4c4"/>
+  <rect x="396" y="288" width="724" height="152" rx="20" fill="#ffffff" fill-opacity="0.72" stroke="#ffffff"/>
+  <rect x="428" y="320" width="400" height="22" rx="6" fill="#171717"/>
+  <rect x="428" y="358" width="600" height="13" rx="5" fill="#a3a3a3"/>
+  <rect x="428" y="394" width="96" height="11" rx="4" fill="#c4c4c4"/>
+  <rect x="396" y="460" width="724" height="152" rx="20" fill="#ffffff" fill-opacity="0.72" stroke="#ffffff"/>
+  <rect x="428" y="492" width="280" height="22" rx="6" fill="#171717"/>
+  <rect x="428" y="530" width="500" height="13" rx="5" fill="#a3a3a3"/>
+  <rect x="428" y="566" width="96" height="11" rx="4" fill="#c4c4c4"/>
 </svg>

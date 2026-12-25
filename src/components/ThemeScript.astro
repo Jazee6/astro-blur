@@ -8,7 +8,7 @@ interface Props {
 }
 
 const {locale = getDefaultLocale()} = Astro.props;
-const themeColors = {light: '#f5f5f5', dark: '#171717'};
+const themeColors = {light: '#f0f0f0', dark: '#111111'};
 const themeLabels = getMessages(locale).themeButton;
 ---
 <meta name="theme-color" content={themeColors.light} media="(prefers-color-scheme: light)"/>

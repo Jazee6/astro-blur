@@ -7,20 +7,24 @@ import type {ComponentProps} from "astro/types";
 type Props = ComponentProps<typeof BaseLayout> & {
     comments?: boolean;
     commentPath?: string;
+    /** 长文阅读宽度：内容与评论区收窄到与文章卡片一致并居中 */
+    narrow?: boolean;
 }
 
-const {comments, commentPath, ...baseProps} = Astro.props;
+const {comments, commentPath, narrow = false, ...baseProps} = Astro.props;
 const locale = baseProps.locale ?? getDefaultLocale();
 ---
 <BaseLayout {...baseProps} locale={locale}>
     <Fragment slot="head">
         <slot name="head"/>
     </Fragment>
-    <main class="mt-18 mb-4">
+    <main class="mt-22 mb-4">
         <div class="container-global">
-            <slot/>
+            <div class:list={["flex flex-col gap-4", narrow && "mx-auto max-w-3xl"]}>
+                <div><slot/></div>
 
-            {comments && <Comment locale={locale} path={commentPath}/>}
+                {comments && <Comment locale={locale} path={commentPath}/>}
+            </div>
         </div>
     </main>
 </BaseLayout>

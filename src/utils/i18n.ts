@@ -4,6 +4,7 @@ const en = {
     menu: "Menu",
     search: "Search",
     searchPlaceholder: "Search...",
+    searchNoResults: "No results found.",
     switchLanguage: "Switch language",
     themeToggle: "Switch theme mode",
     // 按钮在 system → light → dark 之间循环，每种模式对应一整句，不拼接片段
@@ -49,6 +50,7 @@ const zh: Messages = {
     menu: "菜单",
     search: "搜索",
     searchPlaceholder: "搜索...",
+    searchNoResults: "没有找到相关内容。",
     switchLanguage: "切换语言",
     themeToggle: "切换主题模式",
     themeButton: {

@@ -50,6 +50,7 @@ export const siteConfig: SiteConfig = {
     description: "A static blog theme built with Astro. Powered by Astro Blog Theme Blur.",
     keywords: "Astro, blog, theme, Astro Blog Theme Blur",
     author: "Astro Blur",
+    authorBio: "A quiet place for notes on design and the web.",
     avatar: "/identity.svg",
     favicon: "/identity.svg",
     site: "https://example.com",

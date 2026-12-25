@@ -68,6 +68,7 @@ const jsonLdNodes = [
 ];
 ---
 <PageLayout
+    narrow
     title={getTitle(data.title, locale)}
     description={description}
     image={data.image ?? getPageOgPath(canonicalId, locale)}
@@ -80,14 +81,16 @@ const jsonLdNodes = [
     robots={robots}
     jsonLdNodes={jsonLdNodes}
 >
-    <article class="base-card article" data-pagefind-body data-pagefind-meta={lang && `lang:${lang}`}>
+    <article class="base-card sm:p-8 lg:p-10" data-pagefind-body data-pagefind-meta={lang && `lang:${lang}`}>
+        <div class="article">
         {isFallback && <FallbackNotice locale={locale}/>}
-        <h1 lang={lang}>{data.title}</h1>
+        <h1 class="not-prose mb-8 text-3xl sm:text-4xl font-semibold leading-tight tracking-tight text-balance text-foreground" lang={lang}>{data.title}</h1>
         {lang ? (
             <div lang={lang} class="*:last:mb-0">
                 <Content/>
             </div>
         ) : <Content/>}
+        </div>
     </article>
 </PageLayout>
 

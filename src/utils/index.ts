@@ -46,3 +46,10 @@ export function sortPosts(posts: CollectionEntry<'posts'>[]): CollectionEntry<'p
         return b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
     });
 }
+
+/**
+ * 界面日期：按当前语言输出中等长度格式，如 "Jul 2, 2024" / "2024年7月2日"
+ */
+export function formatDate(date: Date, lang?: string): string {
+    return date.toLocaleDateString(lang, {dateStyle: 'medium'});
+}

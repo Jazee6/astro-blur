@@ -1,6 +1,7 @@
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
 import PostCard from "../PostCard.astro";
+import PageHeader from "../PageHeader.astro";
 import Pagination from "../Pagination.astro";
 import {getTitle} from "../../utils";
 import {buildLocaleLinks, getLocaleConfig, getMessages, localizePath} from "../../utils/i18n";
@@ -66,13 +67,12 @@ const jsonLdNodes = [
     nextUrl={page.url.next}
     jsonLdNodes={jsonLdNodes}
 >
-    <div class="grow flex flex-col gap-2">
-        <div class='flex justify-between items-baseline p-1'>
-            <h1 class="text-2xl font-bold">#{tag.label}</h1>
-            <a href={localizePath("/tags", locale)} class="text-secondary hover:text-primary transition-colors">
+    <div class="grow min-w-0">
+        <PageHeader title={`#${tag.label}`}>
+            <a href={localizePath("/tags", locale)} class="ml-auto text-sm text-muted hover:text-foreground transition-colors">
                 {t.allTags}
             </a>
-        </div>
+        </PageHeader>
 
         <ul class="flex flex-col gap-4">
             {page.data.map(post => (
@@ -81,7 +81,7 @@ const jsonLdNodes = [
         </ul>
 
         <Pagination
-            class="mt-2 w-fit ml-auto"
+            class="mt-4 w-fit ml-auto"
             page={page}
             locale={locale}
             getUrl={(p) => p === 1 ? tagUrl : localizePath(`${canonicalTagPath}/${p}`, locale)}

@@ -1,5 +1,6 @@
 ---
 import PageLayout from "../../layouts/PageLayout.astro";
+import PageHeader from "../PageHeader.astro";
 import {getTitle} from "../../utils";
 import {getCollection} from "astro:content";
 import {
@@ -54,7 +55,7 @@ const jsonLdNodes = [
     alternates={alternates}
     jsonLdNodes={jsonLdNodes}
 >
-    <h1 class="sr-only">{t.projects}</h1>
+    <PageHeader title={t.projects} description={t.projectsDescription}/>
     <ul data-pagefind-body class="grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-4">
         {data.map(({title, url, repo, description, image}, index) => {
             const primaryUrl = url ?? repo!;
@@ -62,7 +63,7 @@ const jsonLdNodes = [
             return (
                 <li>
                     <article class="card relative flex flex-col overflow-hidden h-full">
-                        <div class="aspect-video bg-back border-b border-back overflow-hidden">
+                        <div class="aspect-video bg-well border-b border-line overflow-hidden">
                             {image ? (
                                 <img
                                     src={image}
@@ -75,14 +76,14 @@ const jsonLdNodes = [
                                     class="w-full h-full object-cover object-top dark:brightness-90"
                                 />
                             ) : (
-                                <div class="w-full h-full flex items-center justify-center text-secondary">
+                                <div class="w-full h-full flex items-center justify-center text-muted">
                                     <Icon class="w-10 h-10" name="material-symbols:code" aria-hidden="true"/>
                                 </div>
                             )}
                         </div>
-                        <div class="p-4 flex flex-col gap-2 grow">
+                        <div class="p-5 flex flex-col gap-1 grow">
                             <div class="flex items-center justify-between gap-2">
-                                <h2 class="font-bold text-xl line-clamp-1">
+                                <h2 class="text-lg font-semibold tracking-tight line-clamp-1">
                                     <a
                                         href={primaryUrl}
                                         target="_blank"
@@ -100,19 +101,19 @@ const jsonLdNodes = [
                                             rel="noopener noreferrer"
                                             aria-label={`${title} — ${t.projectRepo}`}
                                             title={t.projectRepo}
-                                            class="relative z-10 icon-button flex items-center justify-center text-secondary hover:text-primary"
+                                            class="relative z-10 icon-button -my-1.5 text-muted hover:text-foreground"
                                         >
                                             <Icon class="w-5 h-5" name="mdi-github" aria-hidden="true"/>
                                         </a>
                                     )}
                                     <Icon
-                                        class="w-5 h-5 text-secondary shrink-0"
+                                        class="w-5 h-5 text-muted shrink-0"
                                         name={url ? "material-symbols:open-in-new" : "mdi-github"}
                                         aria-hidden="true"
                                     />
                                 </div>
                             </div>
-                            <p class="text-secondary text-sm line-clamp-2">{description}</p>
+                            <p class="text-muted text-sm leading-relaxed line-clamp-2">{description}</p>
                         </div>
                     </article>
                 </li>

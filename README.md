@@ -9,6 +9,7 @@ English | [中文](./README.zh.md)
 ## Features
 
 - **Pure Astro & Static** — Zero React/Vue runtime; ships with neutral demo content and local assets.
+- **Frosted Glass Design** — Neutral-gray glass surfaces over a soft static glow, a floating header, and system fonts only.
 - **Site Search** — [Pagefind](https://pagefind.app/) indexes posts, standalone pages, friend links, and projects.
 - **Reading Experience** — Responsive layout, syntax highlighting, build-time Mermaid diagrams, collapsible TOC, and related posts.
 - **SEO, GEO & OG** — Unified JSON-LD, build-time dynamic OG images ([Takumi](https://takumi.kane.tw/)), `/llms.txt` & `.md` endpoints, Sitemap, summary-only RSS, and Web App Manifest.
@@ -48,6 +49,10 @@ src/
 ```
 
 ## Guide
+
+### Appearance
+
+All colors are CSS variables in the `.light` / `.dark` blocks of `src/global.css`: `--canvas` and `--glow-1..3` (page backdrop), `--surface` / `--line` (glass cards), `--foreground` / `--muted` (text). Upgrading from 2.x? See the variable mapping in [CHANGELOG.md](./CHANGELOG.md).
 
 ### Configuration & Comments
 

@@ -9,6 +9,7 @@
 ## 特性
 
 - **纯静态 Astro** — 无 React/Vue 运行时，内置中性演示内容与本地资源。
+- **毛玻璃设计** — 中性灰玻璃卡片叠在柔和的静态光晕上，搭配悬浮顶栏，只使用系统字体。
 - **站内搜索** — 集成 [Pagefind](https://pagefind.app/)，索引文章、独立页面、友链与项目。
 - **阅读体验** — 响应式布局、代码高亮、构建期 Mermaid 图、可折叠目录与相关文章。
 - **SEO、GEO 与 OG** — 统一 JSON-LD、构建期动态 OG 图（[Takumi](https://takumi.kane.tw/)）、`/llms.txt` 与 `.md` 端点、Sitemap、摘要 RSS 与 Web App Manifest。
@@ -48,6 +49,10 @@ src/
 ```
 
 ## 使用指南
+
+### 外观
+
+所有颜色都是 `src/global.css` 中 `.light` / `.dark` 里的 CSS 变量：`--canvas` 与 `--glow-1..3`（页面底层）、`--surface` / `--line`（玻璃卡片）、`--foreground` / `--muted`（文字）。从 2.x 升级请参考 [CHANGELOG.md](./CHANGELOG.md) 中的变量对照表。
 
 ### 配置与评论
 

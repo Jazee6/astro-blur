@@ -10,9 +10,9 @@ import {t} from "../utils/i18n";
     disableCanonical={true}
     robots="noindex"
 >
-    <main class="h-full w-full flex">
-        <h1 class="m-auto text-3xl font-bold">
-            {t.pageNotFound} 🤔
-        </h1>
+    <main class="grow flex flex-col items-center justify-center gap-3 px-4 pt-22 text-center">
+        <p class="text-7xl font-semibold tracking-tighter" aria-hidden="true">404</p>
+        <h1 class="text-muted">{t.pageNotFound}</h1>
+        <a class="glass rounded-full mt-3 px-5 py-2 text-sm font-medium hover:bg-surface-hover transition-colors" href="/">{t.home}</a>
     </main>
 </BaseLayout>

@@ -208,7 +208,7 @@ export function buildArticleOgInput(params: {
 }
 
 /**
- * 渲染 Astro Blur 极简浅色毛玻璃卡片 HTML（1200×630）
+ * 渲染 Astro Blur 中性灰毛玻璃卡片 HTML（1200×630）
  */
 export function buildOgHtml(input: OgCardInput): string {
     const baseStyles = `
@@ -217,8 +217,8 @@ export function buildOgHtml(input: OgCardInput): string {
             width: 1200px;
             height: 630px;
             overflow: hidden;
-            background: #f5f5f5;
-            color: #0a0a0a;
+            background: #f0f0f0;
+            color: #0f0f0f;
             font-family: 'Geist', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Noto Sans SC', 'Microsoft YaHei', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             -webkit-font-smoothing: antialiased;
         }
@@ -230,7 +230,7 @@ export function buildOgHtml(input: OgCardInput): string {
             align-items: center;
             justify-content: center;
             padding: 46px;
-            background: #f5f5f5;
+            background: #f0f0f0;
         }
         .orb {
             position: absolute;
@@ -243,14 +243,14 @@ export function buildOgHtml(input: OgCardInput): string {
             height: 560px;
             top: -190px;
             right: -90px;
-            background: radial-gradient(circle, rgba(147, 197, 253, 0.36) 0%, rgba(196, 181, 253, 0.14) 55%, transparent 75%);
+            background: radial-gradient(circle, rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0.06) 55%, transparent 75%);
         }
         .orb-2 {
             width: 500px;
             height: 500px;
             bottom: -210px;
             left: -80px;
-            background: radial-gradient(circle, rgba(165, 243, 252, 0.34) 0%, rgba(229, 229, 229, 0.25) 55%, transparent 75%);
+            background: radial-gradient(circle, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.05) 55%, transparent 75%);
         }
         .card {
             position: relative;
@@ -258,10 +258,10 @@ export function buildOgHtml(input: OgCardInput): string {
             width: 100%;
             height: 100%;
             border-radius: 28px;
-            background: rgba(255, 255, 255, 0.84);
+            background: rgba(255, 255, 255, 0.72);
             backdrop-filter: blur(24px) saturate(180%);
             -webkit-backdrop-filter: blur(24px) saturate(180%);
-            border: 1px solid rgba(10, 10, 10, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.9);
             box-shadow: 0 24px 60px rgba(10, 10, 10, 0.055), 0 2px 8px rgba(10, 10, 10, 0.03);
             padding: 52px 60px;
             display: flex;
@@ -286,16 +286,16 @@ export function buildOgHtml(input: OgCardInput): string {
             display: inline-flex;
             align-items: center;
             padding: 7px 15px;
-            border-radius: 12px;
-            background: #f5f5f5;
-            color: #262626;
+            border-radius: 9999px;
+            background: rgba(0, 0, 0, 0.05);
+            color: #595959;
             font-size: 19px;
             font-weight: 600;
             line-height: 1.2;
             white-space: nowrap;
         }
         .meta-text {
-            color: #737373;
+            color: #595959;
             font-size: 20px;
             font-weight: 500;
             font-variant-numeric: tabular-nums;
@@ -336,12 +336,12 @@ export function buildOgHtml(input: OgCardInput): string {
         .author-name {
             font-size: 20px;
             font-weight: 500;
-            color: #737373;
+            color: #595959;
         }
         .domain {
             font-size: 20px;
             font-weight: 500;
-            color: #737373;
+            color: #595959;
             letter-spacing: 0.01em;
         }
     `;
@@ -383,7 +383,7 @@ ${baseStyles}
 }
 .title {
     font-size: 72px;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.08;
     letter-spacing: -0.03em;
     color: #0a0a0a;
@@ -458,7 +458,7 @@ ${baseStyles}
 }
 .title {
     font-size: ${titleFontSize}px;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.24;
     letter-spacing: -0.025em;
     color: #0a0a0a;
