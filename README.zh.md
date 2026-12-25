@@ -52,7 +52,7 @@ src/
 
 ### 外观
 
-所有颜色都是 `src/global.css` 中 `.light` / `.dark` 里的 CSS 变量：`--canvas` 与 `--glow-1..3`（页面底层）、`--surface` / `--line`（玻璃卡片）、`--foreground` / `--muted`（文字）。从 2.x 升级请参考 [CHANGELOG.md](./CHANGELOG.md) 中的变量对照表。
+所有颜色都是 `src/global.css` 中 `.light` / `.dark` 里的 CSS 变量：`--canvas` 与 `--glow-1..3`（页面底层）、`--surface` / `--line`（玻璃卡片）、`--foreground` / `--muted`（文字）。从 2.x 升级请参考 [v3.0.0 发布说明](https://github.com/Jazee6/astro-blur/releases/tag/v3.0.0)中的变量对照表。
 
 ### 配置与评论
 

@@ -52,7 +52,7 @@ src/
 
 ### Appearance
 
-All colors are CSS variables in the `.light` / `.dark` blocks of `src/global.css`: `--canvas` and `--glow-1..3` (page backdrop), `--surface` / `--line` (glass cards), `--foreground` / `--muted` (text). Upgrading from 2.x? See the variable mapping in [CHANGELOG.md](./CHANGELOG.md).
+All colors are CSS variables in the `.light` / `.dark` blocks of `src/global.css`: `--canvas` and `--glow-1..3` (page backdrop), `--surface` / `--line` (glass cards), `--foreground` / `--muted` (text). Upgrading from 2.x? See the variable mapping in the [v3.0.0 release notes](https://github.com/Jazee6/astro-blur/releases/tag/v3.0.0).
 
 ### Configuration & Comments
 
