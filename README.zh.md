@@ -4,7 +4,7 @@
 
 [English](./README.md) | 中文
 
-![Theme Preview](https://blog-cdn.vuiki.com/2024/07/6e7813e44dad9a35be6c42b2c2e4eb53.webp)
+![Theme Preview](./docs/preview.webp)
 
 ## 特性
 

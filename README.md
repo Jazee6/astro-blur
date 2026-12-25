@@ -4,7 +4,7 @@ A static blog theme built with Astro — posts, standalone pages, friend links, 
 
 English | [中文](./README.zh.md)
 
-![Theme Preview](https://blog-cdn.vuiki.com/2024/07/6e7813e44dad9a35be6c42b2c2e4eb53.webp)
+![Theme Preview](./docs/preview.webp)
 
 ## Features
 
