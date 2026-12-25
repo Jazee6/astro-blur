@@ -20,15 +20,13 @@ const {locale = getDefaultLocale(), alternates = []} = Astro.props;
 const localeConfig = getLocaleConfig(locale);
 const t = getMessages(locale);
 const showLanguageSwitcher = isMultiLanguage() && alternates.length > 1;
-const stripSlash = (path: string) => path.replace(/\/+$/, '');
-const currentPath = stripSlash(Astro.url.pathname);
 const navLinks = navBarConfig.links.map((link) => {
     const url = localizePath(link.url, locale);
     return {
         name: resolveLocalizedText(link.name, locale),
         url,
         target: link.target,
-        current: stripSlash(url) === currentPath ? 'page' as const : undefined,
+        current: url === Astro.url.pathname ? 'page' as const : undefined,
     };
 });
 ---

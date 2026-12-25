@@ -15,6 +15,7 @@ export async function createRssResponse(context: APIContext, locale: string) {
         title: localeConfig.title,
         description: localeConfig.description,
         site: context.site!,
+        trailingSlash: false,
         xmlns: {
             atom: 'http://www.w3.org/2005/Atom',
         },
